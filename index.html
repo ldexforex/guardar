@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cofre Esmeralda • Desafios de Economia</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        vault: {
+                            bg: '#090E1A',
+                            card: '#0F172A',
+                            cardHover: '#162038',
+                        }
+                    },
+                    boxShadow: {
+                        'emerald-glow': '0 0 15px rgba(16, 185, 129, 0.35)',
+                        'emerald-glow-sm': '0 0 8px rgba(16, 185, 129, 0.25)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Estilos Personalizados & Scrollbar -->
+    <style>
+        body {
+            background-color: #090E1A;
+            color: #F8FAFC;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar personalizada para o tema escuro */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090E1A;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E293B;
+            border-radius: 9999px;
+            border: 2px solid #090E1A;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #10B981;
+        }
+
+        /* Scrollbar interna mais fina para grades de etapas */
+        .steps-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .steps-scroll::-webkit-scrollbar-track {
+            background: #090E1A;
+            border-radius: 6px;
+        }
+        .steps-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 6px;
+        }
+        .steps-scroll::-webkit-scrollbar-thumb:hover {
+            background: #10B981;
+        }
+
+        /* Animações suaves */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 12px rgba(16, 185, 129, 0.3); }
+            50% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.6); }
+        }
+        .step-completed {
+            animation: pulseGlow 3s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-300">
+
+    <!-- Cabeçalho Fixo (Sticky Header) -->
+    <header class="sticky top-0 z-40 bg-[#090E1A]/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+                
+                <!-- Logo + Título + Status da Nuvem -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-emerald-glow shrink-0">
+                            <!-- Ícone SVG de Cofre/Esmeralda -->
+                            <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 9l10 13L22 9l-10-7z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2 9h20M12 22V9M7 9l5-7 5 7" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2.5 flex-wrap">
+                                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                                    COFRE <span class="text-emerald-400">ESMERALDA</span>
+                                </h1>
+                                <!-- Indicador de Status da Nuvem -->
+                                <div id="cloudStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-900 border border-slate-800 text-slate-300">
+                                    <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                                    <span id="cloudStatusText">Iniciando...</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-400 hidden sm:block">Desafios de Economia Inteligente</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botões de Ação à Direita -->
+                <div class="flex items-center flex-wrap gap-2">
+                    <!-- Perfil do Usuário Logado (Exibido quando autenticado) -->
+                    <div id="userProfileChip" class="hidden items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-200">
+                        <img id="userAvatarImg" src="" alt="Avatar" class="w-5 h-5 rounded-full object-cover hidden" onerror="this.classList.add('hidden')">
+                        <span id="userDisplayLabel" class="font-medium max-w-[130px] truncate">Usuário</span>
+                    </div>
+
+                    <!-- Botão Conectar Google / Sair -->
+                    <button id="btnAuthAction" onclick="handleAuthClick()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#0F172A] hover:bg-slate-800 text-slate-200 border border-slate-800 hover:border-slate-700 transition-all cursor-pointer">
+                        <svg id="iconGoogle" class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.748L12.545,10.239z"/>
+                        </svg>
+                        <span id="btnAuthText">Conectar Google</span>
+                    </button>
+
+                    <!-- Botão Exportar JSON -->
+                    <button onclick="exportChallengesJSON()" title="Baixar backup em JSON" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#0F172A] hover:bg-slate-800 text-slate-200 border border-slate-800 hover:border-slate-700 transition-all cursor-pointer">
+                        <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        <span>Exportar</span>
+                    </button>
+
+                    <!-- Botão Importar JSON -->
+                    <button onclick="triggerImportJSON()" title="Restaurar desafios de um arquivo JSON" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#0F172A] hover:bg-slate-800 text-slate-200 border border-slate-800 hover:border-slate-700 transition-all cursor-pointer">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        </svg>
+                        <span>Importar</span>
+                    </button>
+                    <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="handleImportFile(event)">
+
+                    <!-- Botão Novo Desafio (Destaque Esmeralda) -->
+                    <button onclick="openNewChallengeModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-glow-sm hover:shadow-emerald-glow transition-all cursor-pointer">
+                        <svg class="w-4 h-4 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span>Novo Desafio</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Banner de Aviso Retrátil -->
+        <div id="alertBanner" class="hidden rounded-2xl bg-[#0F172A] border border-sky-500/40 p-4 flex items-start sm:items-center justify-between gap-4 shadow-lg transition-all">
+            <div class="flex items-start sm:items-center gap-3">
+                <div id="alertBannerIcon" class="p-2 rounded-xl bg-sky-500/10 text-sky-400 shrink-0 mt-0.5 sm:mt-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <p id="alertBannerMessage" class="text-sm text-slate-200 leading-relaxed"></p>
+            </div>
+            <button onclick="closeBanner()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors shrink-0 cursor-pointer">
+                Fechar
+            </button>
+        </div>
+
+        <!-- 3 Cartões de Resumo Geral -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            <!-- Cartão 1: Total Guardado -->
+            <div class="rounded-2xl bg-[#0F172A] border border-slate-800 p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden group hover:border-emerald-500/40 transition-colors">
+                <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-emerald-500/5 blur-xl group-hover:bg-emerald-500/10 transition-all"></div>
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs sm:text-sm font-medium text-slate-400 uppercase tracking-wider">Total Guardado</span>
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <div id="summaryTotalSaved" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight">R$ 0,00</div>
+                    <p id="summaryCompletedSteps" class="text-xs text-slate-400 mt-1.5">0 etapas concluídas no total</p>
+                </div>
+            </div>
+
+            <!-- Cartão 2: Meta Total Combinada -->
+            <div class="rounded-2xl bg-[#0F172A] border border-slate-800 p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden group hover:border-sky-500/40 transition-colors">
+                <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-sky-500/5 blur-xl group-hover:bg-sky-500/10 transition-all"></div>
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs sm:text-sm font-medium text-slate-400 uppercase tracking-wider">Meta Total Combinada</span>
+                    <div class="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <div id="summaryTotalGoal" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">R$ 0,00</div>
+                    <p class="text-xs text-slate-400 mt-1.5">
+                        Falta guardar: <span id="summaryRemaining" class="text-sky-400 font-semibold">R$ 0,00</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Cartão 3: Progresso Geral -->
+            <div class="rounded-2xl bg-[#0F172A] border border-slate-800 p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden group hover:border-emerald-500/40 transition-colors">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs sm:text-sm font-medium text-slate-400 uppercase tracking-wider">Progresso Geral</span>
+                    <span id="summaryChallengeCount" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+                        0 desafios
+                    </span>
+                </div>
+                <div>
+                    <div class="flex items-baseline justify-between mb-2">
+                        <span id="summaryPercentage" class="text-2xl sm:text-3xl font-extrabold text-white">0,0%</span>
+                        <span id="summaryCompletedChallenges" class="text-xs text-emerald-400 font-medium">0 concluídos</span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-slate-900 border border-slate-800 overflow-hidden p-0.5">
+                        <div id="summaryProgressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-sky-400 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Barra de Filtros + Indicador Toast de Salvamento -->
+        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-b border-slate-800/80 pb-4">
+            <div class="flex items-center flex-wrap gap-2" id="filterBar">
+                <button data-filter="all" onclick="setFilter('all')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-emerald-500 text-slate-950 shadow-emerald-glow-sm">
+                    Todos
+                </button>
+                <button data-filter="daily" onclick="setFilter('daily')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer bg-[#0F172A] text-slate-300 border border-slate-800 hover:border-slate-700">
+                    Dia a Dia
+                </button>
+                <button data-filter="weekly" onclick="setFilter('weekly')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer bg-[#0F172A] text-slate-300 border border-slate-800 hover:border-slate-700">
+                    Por Semanas
+                </button>
+                <button data-filter="monthly" onclick="setFilter('monthly')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer bg-[#0F172A] text-slate-300 border border-slate-800 hover:border-slate-700">
+                    Mensal
+                </button>
+            </div>
+
+            <!-- Toast Temporário de Confirmação -->
+            <div id="saveToast" class="opacity-0 translate-y-1 pointer-events-none transition-all duration-300 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-medium self-start sm:self-auto">
+                <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span id="saveToastText">Alterações salvas!</span>
+            </div>
+        </section>
+
+        <!-- Lista de Desafios -->
+        <section id="challengesContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Os cartões são renderizados dinamicamente via JS -->
+        </section>
+
+        <!-- Estado Vazio Amigável -->
+        <section id="emptyState" class="hidden rounded-2xl bg-[#0F172A] border border-dashed border-slate-700 p-10 sm:p-14 text-center flex flex-col items-center justify-center">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                </svg>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-white mb-2">Nenhum desafio encontrado por aqui</h3>
+            <p id="emptyStateSubtitle" class="text-sm text-slate-400 max-w-md mb-6">
+                Comece agora mesmo criando seu primeiro desafio de economia diária, semanal ou mensal e acompanhe cada depósito!
+            </p>
+            <button onclick="openNewChallengeModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-glow-sm transition-all cursor-pointer">
+                <svg class="w-4 h-4 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Criar Primeiro Desafio</span>
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Rodapé Discreto -->
+    <footer class="border-t border-slate-800/60 py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span>Cofre Esmeralda • Organização Financeira Pessoal</span>
+            <span>Sincronizado via Firebase Cloud & Backup JSON Portátil</span>
+        </div>
+    </footer>
+    <!-- Lógica da Aplicação + Firebase Modular SDK Oficial (v11.1.0) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-analytics.js";
+        import { 
+            getAuth, 
+            GoogleAuthProvider, 
+            signInWithPopup, 
+            signInWithRedirect,
+            getRedirectResult,
+            signOut, 
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            setDoc, 
+            getDoc, 
+            onSnapshot 
+        } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+        // =========================================================================
+        // CONFIGURAÇÃO OFICIAL DO FIREBASE (PROJETO: guardar-50296)
+        // =========================================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyDoSosVz0sYnTmo-0n-kbf_lqJYoQi3BBA",
+            authDomain: "guardar-50296.firebaseapp.com",
+            projectId: "guardar-50296",
+            storageBucket: "guardar-50296.firebasestorage.app",
+            messagingSenderId: "362982605021",
+            appId: "1:362982605021:web:9017db9cfb10b1ebc09b34",
+            measurementId: "G-454X6E1PYC"
+        };
+
+        // Inicializa Firebase App, Analytics, Auth e Firestore
+        const app = initializeApp(firebaseConfig);
+        let analytics = null;
+        try {
+            analytics = getAnalytics(app);
+        } catch (analyticsErr) {
+            console.warn("Analytics ignorado neste ambiente:", analyticsErr);
+        }
+
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const googleProvider = new GoogleAuthProvider();
+        googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+        // =========================================================================
+        // ESTADO GLOBAL & ARMAZENAMENTO LOCAL (BACKUP / MODO OFFLINE)
+        // =========================================================================
+        const LOCAL_STORAGE_KEY = 'cofre_esmeralda_challenges_v1';
+        let challenges = [];
+        let currentFilter = 'all';
+        let toastTimeout = null;
+        let pendingDeleteId = null;
+
+        let currentUser = null;
+        let unsubscribeSnapshot = null;
+        let isInitialCloudSyncDone = false;
+
+        // Formatador Monetário Brasileiro (pt-BR)
+        const brlFormatter = new Intl.NumberFormat('pt-BR', {
+            style: 'currency',
+            currency: 'BRL',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        function formatBRL(value) {
+            return brlFormatter.format(Number(value) || 0);
+        }
+
+        // =========================================================================
+        // DADOS INICIAIS & CACHE LOCAL (localStorage)
+        // =========================================================================
+        function createDefaultDemoChallenges() {
+            const demo52Weeks = {
+                id: 'demo-52-semanas',
+                name: 'Desafio das 52 Semanas',
+                frequency: 'weekly',
+                calcType: 'progressive',
+                stepsCount: 52,
+                baseValue: 5,
+                createdAt: new Date().toISOString(),
+                steps: Array.from({ length: 52 }, (_, idx) => {
+                    const stepNum = idx + 1;
+                    return {
+                        index: stepNum,
+                        amount: stepNum * 5,
+                        completed: stepNum <= 4
+                    };
+                })
+            };
+
+            const demo30Days = {
+                id: 'demo-30-dias-viagem',
+                name: 'Meta 30 Dias • Fundo Viagem',
+                frequency: 'daily',
+                calcType: 'fixed',
+                stepsCount: 30,
+                baseValue: 15,
+                createdAt: new Date().toISOString(),
+                steps: Array.from({ length: 30 }, (_, idx) => {
+                    const stepNum = idx + 1;
+                    return {
+                        index: stepNum,
+                        amount: 15,
+                        completed: stepNum <= 7
+                    };
+                })
+            };
+
+            return [demo52Weeks, demo30Days];
+        }
+
+        function loadFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn('Erro ao ler localStorage:', e);
+            }
+            return null;
+        }
+
+        function saveToLocalStorage(list) {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {
+                console.warn('Erro ao salvar no localStorage:', e);
+            }
+        }
+
+        // Mescla desafios locais criados offline com os da nuvem sem duplicar IDs
+        function mergeChallengesLists(cloudList, localList) {
+            const map = new Map();
+            cloudList.forEach(item => map.set(item.id, item));
+
+            let hasNewLocalItems = false;
+            localList.forEach(localItem => {
+                // Ignora os demos padrão se o usuário já possui dados reais na nuvem
+                const isDemo = localItem.id.startsWith('demo-');
+                if (!map.has(localItem.id) && (!isDemo || cloudList.length === 0)) {
+                    map.set(localItem.id, localItem);
+                    hasNewLocalItems = true;
+                }
+            });
+
+            return {
+                merged: Array.from(map.values()),
+                hasNewLocalItems
+            };
+        }
+
+        // =========================================================================
+        // INICIALIZAÇÃO DA AUTENTICAÇÃO E CLOUD FIRESTORE
+        // =========================================================================
+        async function initFirebaseIntegration() {
+            // Carrega dados locais imediatamente para resposta instantânea na tela
+            const cachedLocal = loadFromLocalStorage();
+            if (cachedLocal && cachedLocal.length > 0) {
+                challenges = cachedLocal;
+            } else {
+                challenges = createDefaultDemoChallenges();
+                saveToLocalStorage(challenges);
+            }
+            renderAll();
+
+            // Trata retorno caso o login tenha ocorrido via signInWithRedirect
+            try {
+                await getRedirectResult(auth);
+            } catch (redirectError) {
+                handleFirebaseError(redirectError, 'Erro ao concluir redirecionamento do Google');
+            }
+
+            // Observa estado de autenticação do Firebase
+            onAuthStateChanged(auth, async (user) => {
+                currentUser = user;
+                updateAuthUI(user);
+
+                if (user) {
+                    isInitialCloudSyncDone = false;
+                    updateCloudStatus('syncing', 'Sincronizando...');
+                    await subscribeToUserFirestore(user);
+                } else {
+                    if (unsubscribeSnapshot) {
+                        unsubscribeSnapshot();
+                        unsubscribeSnapshot = null;
+                    }
+                    updateCloudStatus('offline', 'Offline / Modo Local');
+                }
+            });
+        }
+
+        async function subscribeToUserFirestore(user) {
+            if (!db || !user) return;
+            if (unsubscribeSnapshot) unsubscribeSnapshot();
+
+            // Documento principal do usuário no Cloud Firestore: users/{uid}
+            const userDocRef = doc(db, 'users', user.uid);
+
+            try {
+                // Verifica inicialmente se já existem dados na nuvem para migrar/mesclar dados locais criados offline
+                const initialSnap = await getDoc(userDocRef);
+                const localBackup = loadFromLocalStorage() || [];
+
+                if (initialSnap.exists()) {
+                    const cloudData = initialSnap.data();
+                    const cloudChallenges = Array.isArray(cloudData.challenges) ? cloudData.challenges : [];
+                    const { merged, hasNewLocalItems } = mergeChallengesLists(cloudChallenges, localBackup);
+
+                    challenges = merged;
+                    saveToLocalStorage(challenges);
+                    renderAll();
+
+                    if (hasNewLocalItems) {
+                        await setDoc(userDocRef, {
+                            uid: user.uid,
+                            email: user.email || null,
+                            displayName: user.displayName || null,
+                            challenges: challenges,
+                            updatedAt: new Date().toISOString()
+                        }, { merge: true });
+                        triggerSaveToast('Desafios locais mesclados na nuvem!');
+                    }
+                } else {
+                    // Primeiro login do usuário: sobe os desafios locais atuais para a nuvem
+                    await setDoc(userDocRef, {
+                        uid: user.uid,
+                        email: user.email || null,
+                        displayName: user.displayName || null,
+                        challenges: challenges,
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString()
+                    });
+                    triggerSaveToast('Cofre sincronizado na nuvem!');
+                }
+
+                isInitialCloudSyncDone = true;
+                updateCloudStatus('synced', 'Sincronizado na Nuvem');
+
+                // Listener em tempo real para alterações em outros dispositivos/abas
+                unsubscribeSnapshot = onSnapshot(userDocRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        if (data && Array.isArray(data.challenges)) {
+                            challenges = data.challenges;
+                            saveToLocalStorage(challenges);
+                            renderAll();
+                        }
+                    }
+                    updateCloudStatus('synced', 'Sincronizado na Nuvem');
+                }, (snapshotError) => {
+                    handleFirebaseError(snapshotError, 'Falha na escuta em tempo real do Firestore');
+                });
+
+            } catch (error) {
+                handleFirebaseError(error, 'Erro ao acessar o Cloud Firestore');
+            }
+        }
+
+        async function persistChallenges(showToastNotification = true) {
+            // 1. Sempre salva no localStorage imediatamente (garantia offline)
+            saveToLocalStorage(challenges);
+
+            if (showToastNotification) {
+                triggerSaveToast(currentUser ? 'Salvo na nuvem!' : 'Salvo localmente!');
+            }
+
+            // 2. Se estiver autenticado com Google, grava no Cloud Firestore
+            if (currentUser && db) {
+                updateCloudStatus('syncing', 'Sincronizando...');
+                try {
+                    const userDocRef = doc(db, 'users', currentUser.uid);
+                    await setDoc(userDocRef, {
+                        uid: currentUser.uid,
+                        email: currentUser.email || null,
+                        displayName: currentUser.displayName || null,
+                        challenges: challenges,
+                        updatedAt: new Date().toISOString()
+                    }, { merge: true });
+
+                    updateCloudStatus('synced', 'Sincronizado na Nuvem');
+                } catch (err) {
+                    handleFirebaseError(err, 'Erro ao salvar no Firestore');
+                }
+            }
+        }
+
+        // =========================================================================
+        // TRATAMENTO INTELIGENTE DE ERROS FIREBASE (DOMÍNIO / PERMISSÕES)
+        // =========================================================================
+        function handleFirebaseError(error, contextMessage) {
+            console.error(contextMessage, error);
+            updateCloudStatus('error', 'Erro de Permissão / Nuvem');
+
+            const code = error?.code || '';
+            if (code === 'auth/unauthorized-domain') {
+                const currentHost = window.location.hostname || 'este domínio';
+                showBanner(
+                    `Domínio não autorizado (${currentHost}): Acesse o Console do Firebase > Authentication > Settings > Domínios autorizados e adicione "${currentHost}" para habilitar o login com Google no GitHub Pages.`,
+                    'error'
+                );
+            } else if (code === 'permission-denied' || code === 'missing-or-insufficient-permissions') {
+                showBanner(
+                    'Permissão negada no Cloud Firestore: Verifique se o banco Firestore está criado no Console do Firebase e se as Regras de Segurança permitem leitura/escrita para usuários autenticados em users/{userId}.',
+                    'error'
+                );
+            } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+                updateCloudStatus(currentUser ? 'synced' : 'offline', currentUser ? 'Sincronizado na Nuvem' : 'Offline / Modo Local');
+            } else {
+                showBanner(
+                    `${contextMessage}: ${error?.message || 'Verifique sua conexão ou as configurações do projeto Firebase.'}`,
+                    'warning'
+                );
+            }
+        }
+
+        // =========================================================================
+        // AUTENTICAÇÃO GOOGLE (POPUP COM FALLBACK PARA REDIRECT / SAIR)
+        // =========================================================================
+        window.handleAuthClick = async function() {
+            if (currentUser) {
+                // Desconectar conta Google
+                try {
+                    await signOut(auth);
+                    showBanner('Você saiu da sua conta Google. Seus dados continuam salvos localmente neste navegador.', 'info');
+                } catch (error) {
+                    handleFirebaseError(error, 'Erro ao sair da conta');
+                }
+            } else {
+                // Conectar com Google
+                updateCloudStatus('syncing', 'Conectando Google...');
+                try {
+                    await signInWithPopup(auth, googleProvider);
+                    closeBanner();
+                } catch (error) {
+                    // Fallback automático para signInWithRedirect se o navegador bloquear pop-ups
+                    if (error.code === 'auth/popup-blocked') {
+                        showBanner('Pop-up bloqueado pelo navegador. Redirecionando para o login do Google...', 'info');
+                        try {
+                            await signInWithRedirect(auth, googleProvider);
+                        } catch (redirErr) {
+                            handleFirebaseError(redirErr, 'Falha no login por redirecionamento');
+                        }
+                    } else {
+                        handleFirebaseError(error, 'Não foi possível conectar com o Google');
+                    }
+                }
+            }
+        };
+
+        function updateAuthUI(user) {
+            const btnText = document.getElementById('btnAuthText');
+            const iconGoogle = document.getElementById('iconGoogle');
+            const profileChip = document.getElementById('userProfileChip');
+            const avatarImg = document.getElementById('userAvatarImg');
+            const displayLabel = document.getElementById('userDisplayLabel');
+
+            if (user) {
+                btnText.textContent = 'Sair da Conta';
+                iconGoogle.classList.remove('text-sky-400');
+                iconGoogle.classList.add('text-rose-400');
+
+                profileChip.classList.remove('hidden');
+                profileChip.classList.add('inline-flex');
+
+                const labelText = user.displayName || (user.email ? user.email.split('@')[0] : 'Conta Google');
+                displayLabel.textContent = labelText;
+                displayLabel.title = user.email || labelText;
+
+                if (user.photoURL) {
+                    avatarImg.src = user.photoURL;
+                    avatarImg.classList.remove('hidden');
+                } else {
+                    avatarImg.classList.add('hidden');
+                }
+            } else {
+                btnText.textContent = 'Conectar Google';
+                iconGoogle.classList.remove('text-rose-400');
+                iconGoogle.classList.add('text-sky-400');
+
+                profileChip.classList.add('hidden');
+                profileChip.classList.remove('inline-flex');
+            }
+        }
+
+        function updateCloudStatus(state, text) {
+            const dot = document.getElementById('cloudStatusDot');
+            const label = document.getElementById('cloudStatusText');
+            label.textContent = text;
+
+            dot.className = 'w-2 h-2 rounded-full transition-colors';
+            if (state === 'synced') {
+                // Sincronizado na Nuvem (verde esmeralda)
+                dot.classList.add('bg-emerald-400', 'shadow-emerald-glow-sm');
+            } else if (state === 'syncing') {
+                // Sincronizando... (azul céu pulsante)
+                dot.classList.add('bg-sky-400', 'animate-pulse');
+            } else if (state === 'offline') {
+                // Offline / Modo Local (âmbar)
+                dot.classList.add('bg-amber-400');
+            } else {
+                // Erro de Permissão / Domínio não autorizado (vermelho)
+                dot.classList.add('bg-rose-500');
+            }
+        }
+
+        // =========================================================================
+        // BANNER DE AVISO RETRÁTIL & TOAST
+        // =========================================================================
+        window.showBanner = function(message, type = 'info') {
+            const banner = document.getElementById('alertBanner');
+            const msgEl = document.getElementById('alertBannerMessage');
+            const iconEl = document.getElementById('alertBannerIcon');
+
+            msgEl.textContent = message;
+            banner.classList.remove('hidden', 'border-sky-500/40', 'border-amber-500/40', 'border-emerald-500/40', 'border-rose-500/50');
+            iconEl.className = 'p-2 rounded-xl shrink-0 mt-0.5 sm:mt-0';
+
+            if (type === 'error') {
+                banner.classList.add('border-rose-500/50');
+                iconEl.classList.add('bg-rose-500/15', 'text-rose-400');
+            } else if (type === 'warning') {
+                banner.classList.add('border-amber-500/40');
+                iconEl.classList.add('bg-amber-500/10', 'text-amber-400');
+            } else if (type === 'success') {
+                banner.classList.add('border-emerald-500/40');
+                iconEl.classList.add('bg-emerald-500/10', 'text-emerald-400');
+            } else {
+                banner.classList.add('border-sky-500/40');
+                iconEl.classList.add('bg-sky-500/10', 'text-sky-400');
+            }
+        };
+
+        window.closeBanner = function() {
+            document.getElementById('alertBanner').classList.add('hidden');
+        };
+
+        function triggerSaveToast(message = 'Progresso salvo!') {
+            const toast = document.getElementById('saveToast');
+            const toastText = document.getElementById('saveToastText');
+            toastText.textContent = message;
+
+            toast.classList.remove('opacity-0', 'translate-y-1', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-1', 'pointer-events-none');
+            }, 2600);
+        }
+
+        // =========================================================================
+        // EXPORTAR & IMPORTAR JSON
+        // =========================================================================
+        window.exportChallengesJSON = function() {
+            const payload = {
+                app: 'Cofre Esmeralda',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                challenges: challenges
+            };
+
+            const jsonString = JSON.stringify(payload, null, 2);
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+
+            const dateStr = new Date().toISOString().slice(0, 10);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cofre-esmeralda-backup-${dateStr}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            triggerSaveToast('Arquivo JSON exportado!');
+        };
+
+        window.triggerImportJSON = function() {
+            const input = document.getElementById('importFileInput');
+            input.value = '';
+            input.click();
+        };
+
+        window.handleImportFile = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const importedList = Array.isArray(parsed) ? parsed : parsed.challenges;
+
+                    if (!Array.isArray(importedList)) {
+                        throw new Error('Formato de arquivo inválido.');
+                    }
+
+                    // Validação e sanitização básica dos desafios importados
+                    const sanitized = importedList.map((item, idx) => ({
+                        id: item.id || `imported-${Date.now()}-${idx}`,
+                        name: String(item.name || `Desafio Importado ${idx + 1}`),
+                        frequency: ['daily', 'weekly', 'monthly'].includes(item.frequency) ? item.frequency : 'weekly',
+                        calcType: ['progressive', 'fixed'].includes(item.calcType) ? item.calcType : 'fixed',
+                        stepsCount: Number(item.stepsCount) || (Array.isArray(item.steps) ? item.steps.length : 12),
+                        baseValue: Number(item.baseValue) || 10,
+                        createdAt: item.createdAt || new Date().toISOString(),
+                        steps: Array.isArray(item.steps) ? item.steps.map((s, sIdx) => ({
+                            index: Number(s.index) || (sIdx + 1),
+                            amount: Number(s.amount) || 0,
+                            completed: Boolean(s.completed)
+                        })) : []
+                    })).filter(c => c.steps.length > 0);
+
+                    if (sanitized.length === 0) {
+                        throw new Error('Nenhum desafio válido encontrado no arquivo.');
+                    }
+
+                    challenges = sanitized;
+                    await persistChallenges(false);
+                    renderAll();
+                    showBanner(`${sanitized.length} desafio(s) restaurado(s) com sucesso do arquivo JSON!`, 'success');
+                } catch (err) {
+                    showBanner('Erro ao importar JSON: ' + err.message, 'warning');
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        // =========================================================================
+        // FILTROS E RENDERIZAÇÃO GERAL
+        // =========================================================================
+        window.setFilter = function(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-emerald-500 text-slate-950 shadow-emerald-glow-sm';
+                } else {
+                    btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer bg-[#0F172A] text-slate-300 border border-slate-800 hover:border-slate-700';
+                }
+            });
+            renderChallengesList();
+        };
+
+        function renderAll() {
+            renderSummaryCards();
+            renderChallengesList();
+        }
+
+        function renderSummaryCards() {
+            let totalSaved = 0;
+            let totalGoal = 0;
+            let totalCompletedSteps = 0;
+            let completedChallengesCount = 0;
+
+            challenges.forEach(challenge => {
+                let cSaved = 0;
+                let cGoal = 0;
+                let cDone = 0;
+
+                challenge.steps.forEach(step => {
+                    cGoal += step.amount;
+                    if (step.completed) {
+                        cSaved += step.amount;
+                        cDone++;
+                    }
+                });
+
+                totalSaved += cSaved;
+                totalGoal += cGoal;
+                totalCompletedSteps += cDone;
+
+                if (challenge.steps.length > 0 && cDone === challenge.steps.length) {
+                    completedChallengesCount++;
+                }
+            });
+
+            const remaining = Math.max(0, totalGoal - totalSaved);
+            const percentage = totalGoal > 0 ? (totalSaved / totalGoal) * 100 : 0;
+
+            document.getElementById('summaryTotalSaved').textContent = formatBRL(totalSaved);
+            document.getElementById('summaryCompletedSteps').textContent = `${totalCompletedSteps} ${totalCompletedSteps === 1 ? 'etapa concluída' : 'etapas concluídas'} no total`;
+            
+            document.getElementById('summaryTotalGoal').textContent = formatBRL(totalGoal);
+            document.getElementById('summaryRemaining').textContent = formatBRL(remaining);
+
+            document.getElementById('summaryChallengeCount').textContent = `${challenges.length} ${challenges.length === 1 ? 'desafio' : 'desafios'}`;
+            document.getElementById('summaryPercentage').textContent = `${percentage.toFixed(1).replace('.', ',')}%`;
+            document.getElementById('summaryCompletedChallenges').textContent = `${completedChallengesCount} ${completedChallengesCount === 1 ? 'concluído' : 'concluídos'}`;
+            document.getElementById('summaryProgressBar').style.width = `${Math.min(100, percentage)}%`;
+        }
+
+        function getFrequencyMeta(freq) {
+            switch (freq) {
+                case 'daily':
+                    return { label: 'Dia a Dia', prefix: 'Dia', badgeClass: 'bg-sky-500/15 text-sky-400 border-sky-500/30' };
+                case 'weekly':
+                    return { label: 'Por Semanas', prefix: 'Sem', badgeClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30' };
+                case 'monthly':
+                    return { label: 'Mensal', prefix: 'Mês', badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30' };
+                default:
+                    return { label: 'Personalizado', prefix: 'Etapa', badgeClass: 'bg-slate-800 text-slate-300 border-slate-700' };
+            }
+        }
+
+        function renderChallengesList() {
+            const container = document.getElementById('challengesContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            const filtered = currentFilter === 'all'
+                ? challenges
+                : challenges.filter(c => c.frequency === currentFilter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                container.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+
+                const filterLabels = {
+                    all: 'Nenhum desafio cadastrado ainda. Crie seu primeiro objetivo financeiro agora!',
+                    daily: 'Você ainda não tem desafios na categoria "Dia a Dia".',
+                    weekly: 'Você ainda não tem desafios na categoria "Por Semanas".',
+                    monthly: 'Você ainda não tem desafios na categoria "Mensal".'
+                };
+                document.getElementById('emptyStateSubtitle').textContent = filterLabels[currentFilter] || filterLabels.all;
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            container.classList.remove('hidden');
+
+            container.innerHTML = filtered.map(challenge => {
+                const freqMeta = getFrequencyMeta(challenge.frequency);
+                const isProgressive = challenge.calcType === 'progressive';
+                const calcLabel = isProgressive ? 'Progressivo' : 'Valor Fixo';
+                const calcBadgeClass = isProgressive 
+                    ? 'bg-amber-500/10 text-amber-300 border-amber-500/25' 
+                    : 'bg-slate-800 text-slate-300 border-slate-700';
+
+                const totalSteps = challenge.steps.length;
+                const completedSteps = challenge.steps.filter(s => s.completed).length;
+                const isCompletedAll = totalSteps > 0 && completedSteps === totalSteps;
+
+                const savedAmount = challenge.steps.reduce((acc, s) => acc + (s.completed ? s.amount : 0), 0);
+                const goalAmount = challenge.steps.reduce((acc, s) => acc + s.amount, 0);
+                const pct = goalAmount > 0 ? (savedAmount / goalAmount) * 100 : 0;
+
+                // Geração da grade de etapas
+                const stepsHtml = challenge.steps.map(step => {
+                    if (step.completed) {
+                        return `
+                            <button onclick="toggleStep('${challenge.id}', ${step.index})"
+                                title="Clique para desmarcar ${freqMeta.prefix} ${step.index}"
+                                class="step-completed group relative flex flex-col items-center justify-center p-2.5 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-slate-950 font-bold border border-emerald-300 transition-all duration-200 hover:scale-[1.03] active:scale-95 cursor-pointer">
+                                <div class="flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-tight">
+                                    <span>${freqMeta.prefix} ${step.index}</span>
+                                    <svg class="w-3.5 h-3.5 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </div>
+                                <span class="text-xs font-extrabold mt-0.5">${formatBRL(step.amount)}</span>
+                            </button>
+                        `;
+                    } else {
+                        return `
+                            <button onclick="toggleStep('${challenge.id}', ${step.index})"
+                                title="Clique para marcar ${freqMeta.prefix} ${step.index} como guardado"
+                                class="group flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#090E1A] hover:bg-slate-800/90 text-slate-300 border border-slate-800 hover:border-emerald-500/50 transition-all duration-200 hover:scale-[1.02] active:scale-95 cursor-pointer">
+                                <span class="text-[11px] font-medium text-slate-400 group-hover:text-emerald-400 transition-colors">${freqMeta.prefix} ${step.index}</span>
+                                <span class="text-xs font-bold text-slate-200 mt-0.5">${formatBRL(step.amount)}</span>
+                            </button>
+                        `;
+                    }
+                }).join('');
+
+                return `
+                    <article class="rounded-2xl bg-[#0F172A] border ${isCompletedAll ? 'border-emerald-500/60 shadow-emerald-glow-sm' : 'border-slate-800'} p-5 sm:p-6 flex flex-col justify-between gap-4 transition-all">
+                        <!-- Topo do Cartão: Título, Selos e Excluir -->
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="space-y-2">
+                                <div class="flex items-center flex-wrap gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border ${freqMeta.badgeClass}">
+                                        ${freqMeta.label}
+                                    </span>
+                                    <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border ${calcBadgeClass}">
+                                        ${calcLabel}
+                                    </span>
+                                    ${isCompletedAll ? `
+                                        <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-emerald-500 text-slate-950 tracking-wide shadow-emerald-glow-sm">
+                                            CONCLUÍDO!
+                                        </span>
+                                    ` : ''}
+                                </div>
+                                <h3 class="text-lg sm:text-xl font-bold text-white leading-snug">${escapeHTML(challenge.name)}</h3>
+                            </div>
+
+                            <!-- Botão Excluir -->
+                            <button onclick="requestDeleteChallenge('${challenge.id}', '${escapeHTML(challenge.name).replace(/'/g, "\\'")}')"
+                                title="Excluir desafio"
+                                class="p-2 rounded-xl bg-slate-900 hover:bg-rose-500/15 text-slate-400 hover:text-rose-400 border border-slate-800 hover:border-rose-500/30 transition-all shrink-0 cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Resumo Financeiro e Barra de Progresso -->
+                        <div class="space-y-2">
+                            <div class="flex items-end justify-between text-xs sm:text-sm">
+                                <div>
+                                    <span class="text-emerald-400 font-extrabold text-base sm:text-lg">${formatBRL(savedAmount)}</span>
+                                    <span class="text-slate-400"> de ${formatBRL(goalAmount)}</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="font-bold text-white">${pct.toFixed(1).replace('.', ',')}%</span>
+                                    <span class="text-slate-400 text-xs ml-1">(${completedSteps}/${totalSteps})</span>
+                                </div>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full bg-[#090E1A] border border-slate-800 overflow-hidden">
+                                <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all duration-300" style="width: ${Math.min(100, pct)}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Grade Responsiva de Etapas com Rolagem Vertical -->
+                        <div class="pt-1">
+                            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+                                <span>Toque em uma etapa para marcar/desmarcar</span>
+                                <span>${completedSteps} concluídas</span>
+                            </div>
+                            <div class="steps-scroll max-h-60 overflow-y-auto pr-1.5 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
+                                ${stepsHtml}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // INTERAÇÃO COM ETAPAS E EXCLUSÃO
+        // =========================================================================
+        window.toggleStep = async function(challengeId, stepIndex) {
+            const challenge = challenges.find(c => c.id === challengeId);
+            if (!challenge) return;
+
+            const step = challenge.steps.find(s => s.index === stepIndex);
+            if (!step) return;
+
+            step.completed = !step.completed;
+            renderAll();
+            await persistChallenges(true);
+        };
+
+        window.requestDeleteChallenge = function(challengeId, challengeName) {
+            pendingDeleteId = challengeId;
+            document.getElementById('confirmModalTitle').textContent = 'Excluir Desafio?';
+            document.getElementById('confirmModalMessage').textContent = `Tem certeza que deseja excluir o desafio "${challengeName}"? Todo o progresso registrado nele será removido.`;
+            
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            document.getElementById('confirmModalActionBtn').onclick = async () => {
+                if (pendingDeleteId) {
+                    challenges = challenges.filter(c => c.id !== pendingDeleteId);
+                    pendingDeleteId = null;
+                    closeConfirmModal();
+                    renderAll();
+                    await persistChallenges(true);
+                }
+            };
+        };
+
+        window.closeConfirmModal = function() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingDeleteId = null;
+        };
+
+        // =========================================================================
+        // MODAL DE NOVO DESAFIO & PRÉVIA EM TEMPO REAL
+        // =========================================================================
+        window.openNewChallengeModal = function() {
+            document.getElementById('newChallengeForm').reset();
+            document.getElementById('challengeFrequency').value = 'weekly';
+            document.getElementById('challengeCalcType').value = 'progressive';
+            document.getElementById('challengeStepsCount').value = 52;
+            document.getElementById('challengeBaseValue').value = '5.00';
+            updateModalPreview();
+
+            const modal = document.getElementById('newChallengeModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('challengeName').focus(), 50);
+        };
+
+        window.closeNewChallengeModal = function() {
+            const modal = document.getElementById('newChallengeModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.onFrequencyChange = function() {
+            const freq = document.getElementById('challengeFrequency').value;
+            const stepsInput = document.getElementById('challengeStepsCount');
+            const baseInput = document.getElementById('challengeBaseValue');
+
+            if (freq === 'daily') {
+                stepsInput.value = 30;
+                baseInput.value = '2.00';
+            } else if (freq === 'weekly') {
+                stepsInput.value = 52;
+                baseInput.value = '5.00';
+            } else if (freq === 'monthly') {
+                stepsInput.value = 12;
+                baseInput.value = '100.00';
+            }
+            updateModalPreview();
+        };
+
+        window.updateModalPreview = function() {
+            const freq = document.getElementById('challengeFrequency').value;
+            const calcType = document.getElementById('challengeCalcType').value;
+            const rawCount = parseInt(document.getElementById('challengeStepsCount').value, 10) || 0;
+            const count = Math.max(2, Math.min(366, rawCount));
+            const base = Math.max(0, parseFloat(document.getElementById('challengeBaseValue').value) || 0);
+
+            const freqMeta = getFrequencyMeta(freq);
+            const unitPlural = freq === 'daily' ? 'dias' : (freq === 'weekly' ? 'semanas' : 'meses');
+
+            let totalEstimated = 0;
+            let summaryText = '';
+
+            if (calcType === 'progressive') {
+                // Soma de PA: n * (n + 1) / 2 * base
+                totalEstimated = (count * (count + 1) / 2) * base;
+                const lastStepVal = count * base;
+                summaryText = `${count} ${unitPlural}: começa em ${formatBRL(base)} no ${freqMeta.prefix} 1 e chega a ${formatBRL(lastStepVal)} no ${freqMeta.prefix} ${count}.`;
+                document.getElementById('previewBadgeMode').textContent = 'Progressivo (i × Base)';
+            } else {
+                totalEstimated = count * base;
+                summaryText = `${count} ${unitPlural} com depósitos fixos de ${formatBRL(base)} em cada etapa.`;
+                document.getElementById('previewBadgeMode').textContent = 'Valor Fixo';
+            }
+
+            document.getElementById('previewTotalGoal').textContent = formatBRL(totalEstimated);
+            document.getElementById('previewStepsSummary').textContent = summaryText;
+        };
+
+        window.handleCreateChallenge = async function(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('challengeName').value.trim();
+            const frequency = document.getElementById('challengeFrequency').value;
+            const calcType = document.getElementById('challengeCalcType').value;
+            const stepsCount = Math.max(2, Math.min(366, parseInt(document.getElementById('challengeStepsCount').value, 10) || 12));
+            const baseValue = Math.max(0.01, parseFloat(document.getElementById('challengeBaseValue').value) || 1);
+
+            if (!name) return;
+
+            const steps = Array.from({ length: stepsCount }, (_, idx) => {
+                const i = idx + 1;
+                const amount = calcType === 'progressive'
+                    ? Number((i * baseValue).toFixed(2))
+                    : Number(baseValue.toFixed(2));
+                return {
+                    index: i,
+                    amount: amount,
+                    completed: false
+                };
+            });
+
+            const newChallenge = {
+                id: `challenge-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+                name,
+                frequency,
+                calcType,
+                stepsCount,
+                baseValue,
+                createdAt: new Date().toISOString(),
+                steps
+            };
+
+            challenges.unshift(newChallenge);
+            closeNewChallengeModal();
+            
+            // Garante que o desafio recém-criado fique visível caso um filtro diferente esteja ativo
+            if (currentFilter !== 'all' && currentFilter !== frequency) {
+                setFilter('all');
+            } else {
+                renderAll();
+            }
+
+            await persistChallenges(true);
+        };
+
+        // Utilitário de segurança contra XSS ao renderizar nomes definidos pelo usuário
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Fechar modais com tecla ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeNewChallengeModal();
+                closeConfirmModal();
+            }
+        });
+
+        // Inicializa aplicação e integração Firebase
+        initFirebaseIntegration();
+    </script>
+</body>
+</html>
