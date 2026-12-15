@@ -407,10 +407,13 @@
             'use strict';
 
             const STORAGE_KEY = 'cofre_esmeralda_cloud_cache_v1';
+            const DELETED_IDS_KEY = 'cofre_esmeralda_deleted_ids_v1';
+            const INITIALIZED_KEY = 'cofre_esmeralda_initialized_v1';
 
             // Estado central da aplicação
             const state = {
                 challenges: [],
+                deletedIds: new Set(),
                 filter: 'all',
                 pendingDeleteId: null,
                 toastTimer: null,
@@ -488,6 +491,38 @@
                 }, 2600);
             }
 
+            function loadDeletedIds() {
+                try {
+                    const raw = localStorage.getItem(DELETED_IDS_KEY);
+                    if (!raw) return new Set();
+                    const parsed = JSON.parse(raw);
+                    if (!Array.isArray(parsed)) return new Set();
+                    return new Set(parsed.map(id => String(id)).filter(Boolean));
+                } catch (_) {
+                    return new Set();
+                }
+            }
+
+            function saveDeletedIds() {
+                try {
+                    localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(Array.from(state.deletedIds)));
+                } catch (_) {
+                    // Ignora falhas de armazenamento local
+                }
+            }
+
+            function markIdAsDeleted(challengeId) {
+                if (!challengeId) return;
+                state.deletedIds.add(String(challengeId));
+                saveDeletedIds();
+            }
+
+            function unmarkIdAsDeleted(challengeId) {
+                if (!challengeId) return;
+                state.deletedIds.delete(String(challengeId));
+                saveDeletedIds();
+            }
+
             function normalizeChallengeItem(item, idx) {
                 const nowIso = new Date().toISOString();
                 const stepsRaw = Array.isArray(item.steps) ? item.steps : [];
@@ -510,7 +545,12 @@
                 };
             }
 
-            // Desafios iniciais de demonstração apenas quando não há dados locais nem na nuvem
+            function filterOutDeleted(list) {
+                if (!Array.isArray(list)) return [];
+                return list.filter(item => !state.deletedIds.has(String(item.id)));
+            }
+
+            // Desafios iniciais de demonstração apenas na primeira abertura sem histórico
             function createDefaultChallenges() {
                 const nowIso = new Date().toISOString();
                 return [
@@ -545,13 +585,29 @@
                 ];
             }
 
+            function hasEverInitialized() {
+                try {
+                    return localStorage.getItem(INITIALIZED_KEY) === '1';
+                } catch (_) {
+                    return false;
+                }
+            }
+
+            function markAsInitialized() {
+                try {
+                    localStorage.setItem(INITIALIZED_KEY, '1');
+                } catch (_) {
+                    // Ignora falhas de armazenamento local
+                }
+            }
+
             function loadLocalChallenges() {
                 try {
                     const raw = localStorage.getItem(STORAGE_KEY);
                     if (!raw) return null;
                     const parsed = JSON.parse(raw);
                     if (!Array.isArray(parsed)) return null;
-                    return parsed.map((c, idx) => normalizeChallengeItem(c, idx));
+                    return filterOutDeleted(parsed.map((c, idx) => normalizeChallengeItem(c, idx)));
                 } catch (err) {
                     showBanner('Não foi possível ler o cache local.', 'warning');
                     return null;
@@ -560,7 +616,9 @@
 
             function saveLocalChallenges() {
                 try {
+                    state.challenges = filterOutDeleted(state.challenges);
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.challenges));
+                    markAsInitialized();
                 } catch (_) {
                     // Cache local opcional quando a nuvem está ativa
                 }
@@ -572,7 +630,7 @@
 
                 if (state.cloudHooks && typeof state.cloudHooks.isAuthenticated === 'function' && state.cloudHooks.isAuthenticated()) {
                     showToast('Sincronizando com a nuvem...');
-                    state.cloudHooks.pushChallenges(state.challenges, actionDescription)
+                    state.cloudHooks.pushChallenges(state.challenges, actionDescription, Array.from(state.deletedIds))
                         .then(() => {
                             showToast('Salvo na nuvem!');
                         })
@@ -883,8 +941,11 @@
                     });
 
                     const nowIso = new Date().toISOString();
+                    const newId = 'ch-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+                    unmarkIdAsDeleted(newId);
+
                     const newChallenge = {
-                        id: 'ch-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+                        id: newId,
                         name,
                         frequency,
                         calcType,
@@ -939,8 +1000,9 @@
 
             function confirmDeleteChallenge() {
                 if (!state.pendingDeleteId) return;
-                const idToRemove = state.pendingDeleteId;
-                state.challenges = state.challenges.filter(c => c.id !== idToRemove);
+                const idToRemove = String(state.pendingDeleteId);
+                markIdAsDeleted(idToRemove);
+                state.challenges = state.challenges.filter(c => String(c.id) !== idToRemove);
                 closeDeleteModal();
                 renderAll();
                 persistMutation('excluir desafio', 'Desafio excluído localmente!');
@@ -1020,11 +1082,15 @@
                         }
 
                         const nowIso = new Date().toISOString();
-                        const normalized = rawList.map((item, idx) => normalizeChallengeItem({
-                            ...item,
-                            id: String(item.id || ('imp-' + Date.now() + '-' + idx)),
-                            updatedAt: nowIso
-                        }, idx)).filter(c => c.steps.length > 0);
+                        const normalized = rawList.map((item, idx) => {
+                            const norm = normalizeChallengeItem({
+                                ...item,
+                                id: String(item.id || ('imp-' + Date.now() + '-' + idx)),
+                                updatedAt: nowIso
+                            }, idx);
+                            unmarkIdAsDeleted(norm.id);
+                            return norm;
+                        }).filter(c => c.steps.length > 0);
 
                         if (normalized.length === 0) {
                             throw new Error('Nenhum desafio com etapas encontrado.');
@@ -1126,10 +1192,26 @@
             // Ponte pública entre a UI e o módulo Firebase em tempo real
             window.CofreEsmeraldaApp = {
                 getChallenges: () => state.challenges,
+                getDeletedIds: () => Array.from(state.deletedIds),
+                mergeDeletedIds: (ids) => {
+                    if (!Array.isArray(ids)) return;
+                    ids.forEach(id => {
+                        if (id) state.deletedIds.add(String(id));
+                    });
+                    saveDeletedIds();
+                    state.challenges = filterOutDeleted(state.challenges);
+                },
                 normalizeChallengeItem,
-                applyCloudSnapshot: (cloudList) => {
+                filterOutDeleted,
+                applyCloudSnapshot: (cloudList, incomingDeletedIds) => {
+                    if (Array.isArray(incomingDeletedIds)) {
+                        incomingDeletedIds.forEach(id => {
+                            if (id) state.deletedIds.add(String(id));
+                        });
+                        saveDeletedIds();
+                    }
                     if (!Array.isArray(cloudList)) return;
-                    state.challenges = cloudList.map((c, idx) => normalizeChallengeItem(c, idx));
+                    state.challenges = filterOutDeleted(cloudList.map((c, idx) => normalizeChallengeItem(c, idx)));
                     saveLocalChallenges();
                     renderAll();
                 },
@@ -1142,12 +1224,15 @@
 
             document.addEventListener('DOMContentLoaded', () => {
                 try {
+                    state.deletedIds = loadDeletedIds();
                     const saved = loadLocalChallenges();
-                    if (saved && saved.length > 0) {
+                    if (saved !== null) {
                         state.challenges = saved;
-                    } else {
-                        state.challenges = createDefaultChallenges();
+                    } else if (!hasEverInitialized()) {
+                        state.challenges = filterOutDeleted(createDefaultChallenges());
                         saveLocalChallenges();
+                    } else {
+                        state.challenges = [];
                     }
                     bindImmediateEvents();
                     renderAll();
@@ -1264,11 +1349,18 @@
             return 0;
         }
 
-        // Mescla desafios locais e da nuvem sem duplicar IDs, priorizando o mais recente (updatedAt)
-        function mergeChallengesByRecency(localList, cloudList) {
+        // Mescla desafios locais e da nuvem sem duplicar IDs e respeitando exclusões
+        function mergeChallengesByRecency(localList, cloudList, deletedSet) {
             const normalize = window.CofreEsmeraldaApp?.normalizeChallengeItem || ((x) => x);
-            const cloudNormalized = (Array.isArray(cloudList) ? cloudList : []).map((c, i) => normalize(c, i));
-            const localNormalized = (Array.isArray(localList) ? localList : []).map((c, i) => normalize(c, i));
+            const isDeleted = (id) => deletedSet && deletedSet.has(String(id));
+
+            const cloudNormalized = (Array.isArray(cloudList) ? cloudList : [])
+                .map((c, i) => normalize(c, i))
+                .filter(c => !isDeleted(c.id));
+
+            const localNormalized = (Array.isArray(localList) ? localList : [])
+                .map((c, i) => normalize(c, i))
+                .filter(c => !isDeleted(c.id));
 
             const mergedMap = new Map();
 
@@ -1311,7 +1403,8 @@
 
             let currentUser = null;
             let unsubSnapshot = null;
-            let isWritingToCloud = false;
+            let pendingWrites = 0;
+            let writeChain = Promise.resolve();
 
             function handleCloudError(err, contextMsg) {
                 setCloudIndicator('error', 'Erro na Nuvem');
@@ -1340,35 +1433,51 @@
                 }
             }
 
-            // Gravação direta no documento users/{uid} do Cloud Firestore
-            async function writeChallengesToFirestore(challengesList, actionLabel) {
+            // Gravação sequencial no documento users/{uid} do Cloud Firestore
+            function writeChallengesToFirestore(challengesList, actionLabel, deletedIdsList) {
                 if (!currentUser) {
-                    throw new Error('Usuário não autenticado com Google.');
+                    return Promise.reject(new Error('Usuário não autenticado com Google.'));
                 }
 
                 const normalize = window.CofreEsmeraldaApp?.normalizeChallengeItem || ((x) => x);
-                const sanitized = (Array.isArray(challengesList) ? challengesList : []).map((c, idx) => normalize(c, idx));
+                const currentDeleted = Array.isArray(deletedIdsList)
+                    ? Array.from(new Set([...(window.CofreEsmeraldaApp?.getDeletedIds() || []), ...deletedIdsList.map(String)]))
+                    : (window.CofreEsmeraldaApp?.getDeletedIds() || []);
 
+                const deletedSet = new Set(currentDeleted.map(String));
+                const sanitized = (Array.isArray(challengesList) ? challengesList : [])
+                    .map((c, idx) => normalize(c, idx))
+                    .filter(c => !deletedSet.has(String(c.id)));
+
+                pendingWrites++;
                 setCloudIndicator('syncing', 'Sincronizando...');
-                isWritingToCloud = true;
-                try {
+
+                const task = writeChain.then(async () => {
                     const userDocRef = doc(db, 'users', currentUser.uid);
                     await setDoc(userDocRef, {
                         uid: currentUser.uid,
                         email: currentUser.email || null,
                         displayName: currentUser.displayName || null,
                         challenges: sanitized,
+                        deletedIds: Array.from(deletedSet),
                         updatedAt: new Date().toISOString()
                     }, { merge: true });
-                    setCloudIndicator('connected', 'Conectado na Nuvem');
-                } catch (err) {
-                    handleCloudError(err, actionLabel || 'gravação no Firestore');
-                    throw err;
-                } finally {
-                    setTimeout(() => {
-                        isWritingToCloud = false;
-                    }, 120);
-                }
+                });
+
+                writeChain = task.catch(() => {});
+
+                return task
+                    .then(() => {
+                        pendingWrites = Math.max(0, pendingWrites - 1);
+                        if (pendingWrites === 0) {
+                            setCloudIndicator('connected', 'Conectado na Nuvem');
+                        }
+                    })
+                    .catch((err) => {
+                        pendingWrites = Math.max(0, pendingWrites - 1);
+                        handleCloudError(err, actionLabel || 'gravação no Firestore');
+                        throw err;
+                    });
             }
 
             // Inicia sincronização inicial + listener em tempo real (onSnapshot) em users/{uid}
@@ -1384,39 +1493,56 @@
                 try {
                     const initialSnap = await getDoc(userDocRef);
                     const localList = window.CofreEsmeraldaApp?.getChallenges() || [];
+                    const localDeleted = new Set((window.CofreEsmeraldaApp?.getDeletedIds() || []).map(String));
 
                     if (initialSnap.exists()) {
                         const docData = initialSnap.data() || {};
+                        const cloudDeleted = Array.isArray(docData.deletedIds) ? docData.deletedIds.map(String) : [];
+                        cloudDeleted.forEach(id => localDeleted.add(id));
+                        window.CofreEsmeraldaApp?.mergeDeletedIds(Array.from(localDeleted));
+
                         const cloudList = Array.isArray(docData.challenges) ? docData.challenges : [];
-                        const merged = mergeChallengesByRecency(localList, cloudList);
+                        const merged = mergeChallengesByRecency(localList, cloudList, localDeleted);
 
-                        window.CofreEsmeraldaApp?.applyCloudSnapshot(merged);
+                        window.CofreEsmeraldaApp?.applyCloudSnapshot(merged, Array.from(localDeleted));
 
-                        const cloudSerialized = JSON.stringify(cloudList);
+                        const cloudSerialized = JSON.stringify(
+                            (Array.isArray(docData.challenges) ? docData.challenges : []).filter(c => !localDeleted.has(String(c.id)))
+                        );
                         const mergedSerialized = JSON.stringify(merged);
-                        if (cloudSerialized !== mergedSerialized) {
-                            await writeChallengesToFirestore(merged, 'mesclar desafios na conexão');
+                        const deletedChanged = JSON.stringify(cloudDeleted.sort()) !== JSON.stringify(Array.from(localDeleted).sort());
+
+                        if (cloudSerialized !== mergedSerialized || deletedChanged) {
+                            await writeChallengesToFirestore(merged, 'mesclar desafios na conexão', Array.from(localDeleted));
                         } else {
                             setCloudIndicator('connected', 'Conectado na Nuvem');
                         }
                     } else {
-                        const initialList = localList.filter(item => !String(item.id).startsWith('demo-'));
-                        const toSeed = initialList.length > 0 ? initialList : localList;
-                        window.CofreEsmeraldaApp?.applyCloudSnapshot(toSeed);
-                        await writeChallengesToFirestore(toSeed, 'criar documento inicial na nuvem');
+                        const initialList = localList.filter(item => !String(item.id).startsWith('demo-') && !localDeleted.has(String(item.id)));
+                        const toSeed = initialList.length > 0 ? initialList : localList.filter(item => !localDeleted.has(String(item.id)));
+                        window.CofreEsmeraldaApp?.applyCloudSnapshot(toSeed, Array.from(localDeleted));
+                        await writeChallengesToFirestore(toSeed, 'criar documento inicial na nuvem', Array.from(localDeleted));
                     }
 
                     // Listener contínuo para refletir alterações feitas no celular ou no PC quase na hora
                     unsubSnapshot = onSnapshot(userDocRef, (snap) => {
                         if (!snap.exists()) return;
-                        if (isWritingToCloud) return;
+                        if (pendingWrites > 0) return;
 
                         const data = snap.data() || {};
+                        const cloudDeleted = Array.isArray(data.deletedIds) ? data.deletedIds.map(String) : [];
+                        if (cloudDeleted.length > 0) {
+                            window.CofreEsmeraldaApp?.mergeDeletedIds(cloudDeleted);
+                        }
+
+                        const activeDeleted = new Set((window.CofreEsmeraldaApp?.getDeletedIds() || []).map(String));
+
                         if (Array.isArray(data.challenges)) {
-                            const currentSerialized = JSON.stringify(window.CofreEsmeraldaApp?.getChallenges() || []);
-                            const incomingSerialized = JSON.stringify(data.challenges);
-                            if (currentSerialized !== incomingSerialized) {
-                                window.CofreEsmeraldaApp?.applyCloudSnapshot(data.challenges);
+                            const filteredIncoming = data.challenges.filter(c => !activeDeleted.has(String(c.id)));
+                            const currentFiltered = (window.CofreEsmeraldaApp?.getChallenges() || []).filter(c => !activeDeleted.has(String(c.id)));
+
+                            if (JSON.stringify(currentFiltered) !== JSON.stringify(filteredIncoming)) {
+                                window.CofreEsmeraldaApp?.applyCloudSnapshot(filteredIncoming, Array.from(activeDeleted));
                                 window.CofreEsmeraldaApp?.showToast('Atualizado da nuvem!');
                             }
                         }
@@ -1431,7 +1557,7 @@
 
             window.CofreEsmeraldaApp?.registerCloudHooks({
                 isAuthenticated: () => Boolean(currentUser),
-                pushChallenges: (list, actionLabel) => writeChallengesToFirestore(list, actionLabel),
+                pushChallenges: (list, actionLabel, deletedIdsList) => writeChallengesToFirestore(list, actionLabel, deletedIdsList),
                 toggleGoogleAuth: async () => {
                     if (currentUser) {
                         try {
