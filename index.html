@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cofre Esmeralda • Desafios de Economia</title>
-    
+
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
+
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -20,20 +20,13 @@
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
                     },
-                    colors: {
-                        vault: {
-                            bg: '#090E1A',
-                            card: '#0F172A',
-                            cardHover: '#162038',
-                        }
-                    },
                     boxShadow: {
-                        'emerald-glow': '0 0 15px rgba(16, 185, 129, 0.35)',
-                        'emerald-glow-sm': '0 0 8px rgba(16, 185, 129, 0.25)',
+                        'emerald-glow': '0 0 18px rgba(16, 185, 129, 0.38)',
+                        'emerald-glow-sm': '0 0 10px rgba(16, 185, 129, 0.25)',
                     }
                 }
             }
-        }
+        };
     </script>
 
     <!-- Estilos Personalizados & Scrollbar -->
@@ -45,14 +38,13 @@
             overflow-x: hidden;
         }
 
-        /* Scrollbar personalizada para o tema escuro */
+        /* Scrollbar principal no tema escuro */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
         }
         ::-webkit-scrollbar-track {
             background: #090E1A;
-            border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb {
             background: #1E293B;
@@ -63,101 +55,96 @@
             background: #10B981;
         }
 
-        /* Scrollbar interna mais fina para grades de etapas */
+        /* Scrollbar fina para a grade interna de etapas */
         .steps-scroll::-webkit-scrollbar {
             width: 6px;
         }
         .steps-scroll::-webkit-scrollbar-track {
             background: #090E1A;
-            border-radius: 6px;
+            border-radius: 9999px;
         }
         .steps-scroll::-webkit-scrollbar-thumb {
             background: #334155;
-            border-radius: 6px;
+            border-radius: 9999px;
         }
         .steps-scroll::-webkit-scrollbar-thumb:hover {
             background: #10B981;
         }
 
-        /* Animações suaves */
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 12px rgba(16, 185, 129, 0.3); }
-            50% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.6); }
+        @keyframes pulseEmerald {
+            0%, 100% {
+                box-shadow: 0 0 12px rgba(16, 185, 129, 0.30);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(16, 185, 129, 0.55);
+            }
         }
-        .step-completed {
-            animation: pulseGlow 3s infinite;
+
+        .step-completed-glow {
+            animation: pulseEmerald 3s infinite;
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-300">
 
     <!-- Cabeçalho Fixo (Sticky Header) -->
-    <header class="sticky top-0 z-40 bg-[#090E1A]/90 backdrop-blur-md border-b border-slate-800">
+    <header class="sticky top-0 z-40 bg-[#090E1A]/95 backdrop-blur-md border-b border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
-                
-                <!-- Logo + Título + Status da Nuvem -->
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-emerald-glow shrink-0">
-                            <!-- Ícone SVG de Cofre/Esmeralda -->
-                            <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 9l10 13L22 9l-10-7z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M2 9h20M12 22V9M7 9l5-7 5 7" />
-                            </svg>
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-2.5 flex-wrap">
-                                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
-                                    COFRE <span class="text-emerald-400">ESMERALDA</span>
-                                </h1>
-                                <!-- Indicador de Status da Nuvem -->
-                                <div id="cloudStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-900 border border-slate-800 text-slate-300">
-                                    <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                                    <span id="cloudStatusText">Iniciando...</span>
-                                </div>
+
+                <!-- Marca, Título e Indicador de Status da Nuvem -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-emerald-glow shrink-0">
+                        <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 9l10 13L22 9l-10-7z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2 9h20M12 22V9M7 9l5-7 5 7" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                                COFRE <span class="text-emerald-400">ESMERALDA</span>
+                            </h1>
+                            <div id="cloudStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#0F172A] border border-slate-800 text-slate-300">
+                                <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                                <span id="cloudStatusText">Modo Local / Desconectado</span>
                             </div>
-                            <p class="text-xs text-slate-400 hidden sm:block">Desafios de Economia Inteligente</p>
                         </div>
+                        <p class="text-xs text-slate-400">Desafios de Economia • Sincronização PC &amp; Celular</p>
                     </div>
                 </div>
 
                 <!-- Botões de Ação à Direita -->
                 <div class="flex items-center flex-wrap gap-2">
-                    <!-- Perfil do Usuário Logado (Exibido quando autenticado) -->
-                    <div id="userProfileChip" class="hidden items-center gap-2 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-200">
-                        <img id="userAvatarImg" src="" alt="Avatar" class="w-5 h-5 rounded-full object-cover hidden" onerror="this.classList.add('hidden')">
-                        <span id="userDisplayLabel" class="font-medium max-w-[130px] truncate">Usuário</span>
+                    <div id="userProfileChip" class="hidden items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#0F172A] border border-slate-800 text-xs text-slate-200">
+                        <img id="userAvatarImg" src="" alt="Avatar do usuário" referrerpolicy="no-referrer" class="w-5 h-5 rounded-full object-cover hidden">
+                        <span id="userDisplayLabel" class="font-medium max-w-[140px] truncate">Conta Google</span>
                     </div>
 
-                    <!-- Botão Conectar Google / Sair -->
-                    <button id="btnAuthAction" onclick="handleAuthClick()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#0F172A] hover:bg-slate-800 text-slate-200 border border-slate-800 hover:border-slate-700 transition-all cursor-pointer">
-                        <svg id="iconGoogle" class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="currentColor">
+                    <button type="button" id="btnAuthAction" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#0F172A] hover:bg-slate-800 text-slate-200 border border-slate-800 hover:border-slate-700 transition-all cursor-pointer">
+                        <svg id="iconGoogle" class="w-4 h-4 text-sky-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.748L12.545,10.239z"/>
                         </svg>
                         <span id="btnAuthText">Conectar Google</span>
                     </button>
 
-                    <!-- Botão Exportar JSON -->
-                    <button onclick="exportChallengesJSON()" title="Baixar backup em JSON" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#0F172A] hover:bg-slate-800 text-slate-200 border border-slate-800 hover:border-slate-700 transition-all cursor-pointer">
-                        <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <button type="button" id="btnExportJSON" title="Baixar backup em JSON" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#0F172A] hover:bg-slate-800 text-slate-200 border border-slate-800 hover:border-slate-700 transition-all cursor-pointer">
+                        <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                         </svg>
                         <span>Exportar</span>
                     </button>
 
-                    <!-- Botão Importar JSON -->
-                    <button onclick="triggerImportJSON()" title="Restaurar desafios de um arquivo JSON" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#0F172A] hover:bg-slate-800 text-slate-200 border border-slate-800 hover:border-slate-700 transition-all cursor-pointer">
-                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <button type="button" id="btnImportJSON" title="Restaurar desafios de um arquivo JSON" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#0F172A] hover:bg-slate-800 text-slate-200 border border-slate-800 hover:border-slate-700 transition-all cursor-pointer">
+                        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                         </svg>
                         <span>Importar</span>
                     </button>
-                    <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="handleImportFile(event)">
+                    <input type="file" id="importFileInput" accept=".json,application/json" class="hidden">
 
-                    <!-- Botão Novo Desafio (Destaque Esmeralda) -->
-                    <button onclick="openNewChallengeModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-glow-sm hover:shadow-emerald-glow transition-all cursor-pointer">
-                        <svg class="w-4 h-4 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <button type="button" id="btnNewChallenge" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-glow-sm hover:shadow-emerald-glow transition-all cursor-pointer">
+                        <svg class="w-4 h-4 stroke-[2.5] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                         </svg>
                         <span>Novo Desafio</span>
@@ -171,7 +158,7 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
         <!-- Banner de Aviso Retrátil -->
-        <div id="alertBanner" class="hidden rounded-2xl bg-[#0F172A] border border-sky-500/40 p-4 flex items-start sm:items-center justify-between gap-4 shadow-lg transition-all">
+        <div id="alertBanner" class="hidden rounded-2xl bg-[#0F172A] border border-sky-500/40 p-4 flex items-start sm:items-center justify-between gap-4 shadow-lg">
             <div class="flex items-start sm:items-center gap-3">
                 <div id="alertBannerIcon" class="p-2 rounded-xl bg-sky-500/10 text-sky-400 shrink-0 mt-0.5 sm:mt-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -180,16 +167,15 @@
                 </div>
                 <p id="alertBannerMessage" class="text-sm text-slate-200 leading-relaxed"></p>
             </div>
-            <button onclick="closeBanner()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors shrink-0 cursor-pointer">
+            <button type="button" id="btnCloseBanner" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors shrink-0 cursor-pointer">
                 Fechar
             </button>
         </div>
 
         <!-- 3 Cartões de Resumo Geral -->
         <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-            <!-- Cartão 1: Total Guardado -->
-            <div class="rounded-2xl bg-[#0F172A] border border-slate-800 p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden group hover:border-emerald-500/40 transition-colors">
-                <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-emerald-500/5 blur-xl group-hover:bg-emerald-500/10 transition-all"></div>
+            <!-- Total Guardado -->
+            <div class="rounded-2xl bg-[#0F172A] border border-slate-800 p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden hover:border-emerald-500/40 transition-colors">
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-xs sm:text-sm font-medium text-slate-400 uppercase tracking-wider">Total Guardado</span>
                     <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
@@ -204,9 +190,8 @@
                 </div>
             </div>
 
-            <!-- Cartão 2: Meta Total Combinada -->
-            <div class="rounded-2xl bg-[#0F172A] border border-slate-800 p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden group hover:border-sky-500/40 transition-colors">
-                <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-sky-500/5 blur-xl group-hover:bg-sky-500/10 transition-all"></div>
+            <!-- Meta Total Combinada -->
+            <div class="rounded-2xl bg-[#0F172A] border border-slate-800 p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden hover:border-sky-500/40 transition-colors">
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-xs sm:text-sm font-medium text-slate-400 uppercase tracking-wider">Meta Total Combinada</span>
                     <div class="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
@@ -223,8 +208,8 @@
                 </div>
             </div>
 
-            <!-- Cartão 3: Progresso Geral -->
-            <div class="rounded-2xl bg-[#0F172A] border border-slate-800 p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden group hover:border-emerald-500/40 transition-colors">
+            <!-- Progresso Geral -->
+            <div class="rounded-2xl bg-[#0F172A] border border-slate-800 p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden hover:border-emerald-500/40 transition-colors">
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-xs sm:text-sm font-medium text-slate-400 uppercase tracking-wider">Progresso Geral</span>
                     <span id="summaryChallengeCount" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">
@@ -236,43 +221,41 @@
                         <span id="summaryPercentage" class="text-2xl sm:text-3xl font-extrabold text-white">0,0%</span>
                         <span id="summaryCompletedChallenges" class="text-xs text-emerald-400 font-medium">0 concluídos</span>
                     </div>
-                    <div class="w-full h-3 rounded-full bg-slate-900 border border-slate-800 overflow-hidden p-0.5">
+                    <div class="w-full h-3 rounded-full bg-[#090E1A] border border-slate-800 overflow-hidden p-0.5">
                         <div id="summaryProgressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-sky-400 transition-all duration-500" style="width: 0%"></div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Barra de Filtros + Indicador Toast de Salvamento -->
+        <!-- Barra de Filtros + Toast Temporário de Salvamento -->
         <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-b border-slate-800/80 pb-4">
             <div class="flex items-center flex-wrap gap-2" id="filterBar">
-                <button data-filter="all" onclick="setFilter('all')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-emerald-500 text-slate-950 shadow-emerald-glow-sm">
+                <button type="button" data-filter="all" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-emerald-500 text-slate-950 shadow-emerald-glow-sm">
                     Todos
                 </button>
-                <button data-filter="daily" onclick="setFilter('daily')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer bg-[#0F172A] text-slate-300 border border-slate-800 hover:border-slate-700">
+                <button type="button" data-filter="daily" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer bg-[#0F172A] text-slate-300 border border-slate-800 hover:border-slate-700">
                     Dia a Dia
                 </button>
-                <button data-filter="weekly" onclick="setFilter('weekly')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer bg-[#0F172A] text-slate-300 border border-slate-800 hover:border-slate-700">
+                <button type="button" data-filter="weekly" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer bg-[#0F172A] text-slate-300 border border-slate-800 hover:border-slate-700">
                     Por Semanas
                 </button>
-                <button data-filter="monthly" onclick="setFilter('monthly')" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer bg-[#0F172A] text-slate-300 border border-slate-800 hover:border-slate-700">
+                <button type="button" data-filter="monthly" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer bg-[#0F172A] text-slate-300 border border-slate-800 hover:border-slate-700">
                     Mensal
                 </button>
             </div>
 
-            <!-- Toast Temporário de Confirmação -->
+            <!-- Toast Temporário -->
             <div id="saveToast" class="opacity-0 translate-y-1 pointer-events-none transition-all duration-300 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-medium self-start sm:self-auto">
                 <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
-                <span id="saveToastText">Alterações salvas!</span>
+                <span id="saveToastText">Salvo!</span>
             </div>
         </section>
 
-        <!-- Lista de Desafios -->
-        <section id="challengesContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Os cartões são renderizados dinamicamente via JS -->
-        </section>
+        <!-- Container de Desafios (com Delegação de Eventos) -->
+        <section id="challengesContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></section>
 
         <!-- Estado Vazio Amigável -->
         <section id="emptyState" class="hidden rounded-2xl bg-[#0F172A] border border-dashed border-slate-700 p-10 sm:p-14 text-center flex flex-col items-center justify-center">
@@ -281,11 +264,11 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                 </svg>
             </div>
-            <h3 class="text-lg sm:text-xl font-bold text-white mb-2">Nenhum desafio encontrado por aqui</h3>
+            <h3 class="text-lg sm:text-xl font-bold text-white mb-2">Nenhum desafio por aqui</h3>
             <p id="emptyStateSubtitle" class="text-sm text-slate-400 max-w-md mb-6">
-                Comece agora mesmo criando seu primeiro desafio de economia diária, semanal ou mensal e acompanhe cada depósito!
+                Crie seu primeiro desafio de economia diária, semanal ou mensal e marque cada etapa concluída.
             </p>
-            <button onclick="openNewChallengeModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-glow-sm transition-all cursor-pointer">
+            <button type="button" id="btnEmptyCreateChallenge" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-glow-sm transition-all cursor-pointer">
                 <svg class="w-4 h-4 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
@@ -295,37 +278,907 @@
 
     </main>
 
-    <!-- Rodapé Discreto -->
+    <!-- Rodapé -->
     <footer class="border-t border-slate-800/60 py-5 mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <span>Cofre Esmeralda • Organização Financeira Pessoal</span>
-            <span>Sincronizado via Firebase Cloud & Backup JSON Portátil</span>
+            <span>Cofre Esmeralda • Desafios de Economia</span>
+            <span>Cloud Firestore em Tempo Real + Google Auth</span>
         </div>
     </footer>
-    <!-- Lógica da Aplicação + Firebase Modular SDK Oficial (v11.1.0) -->
+
+    <!-- Modal: Novo Desafio -->
+    <div id="newChallengeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-lg rounded-2xl bg-[#0F172A] border border-slate-800 shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Novo Desafio de Economia</h2>
+                    <p class="text-xs text-slate-400">Configure sua meta e visualize a prévia em tempo real</p>
+                </div>
+                <button type="button" id="btnCloseNewChallengeModal" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer" aria-label="Fechar modal">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form id="newChallengeForm" class="p-6 space-y-4">
+                <div>
+                    <label for="challengeName" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                        Nome do Desafio
+                    </label>
+                    <input type="text" id="challengeName" required maxlength="80" placeholder="Ex: Reserva de Emergência, Viagem de Fim de Ano..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#090E1A] border border-slate-700 focus:border-emerald-400 focus:outline-none text-sm text-white placeholder-slate-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="challengeFrequency" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                            Frequência
+                        </label>
+                        <select id="challengeFrequency" class="w-full px-3.5 py-2.5 rounded-xl bg-[#090E1A] border border-slate-700 focus:border-emerald-400 focus:outline-none text-sm text-white cursor-pointer">
+                            <option value="daily">Dia a Dia</option>
+                            <option value="weekly" selected>Por Semanas</option>
+                            <option value="monthly">Mensal</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="challengeCalcType" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                            Tipo de Cálculo
+                        </label>
+                        <select id="challengeCalcType" class="w-full px-3.5 py-2.5 rounded-xl bg-[#090E1A] border border-slate-700 focus:border-emerald-400 focus:outline-none text-sm text-white cursor-pointer">
+                            <option value="progressive" selected>Progressivo (i × Valor Base)</option>
+                            <option value="fixed">Valor Fixo (Mesmo Valor)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="challengeStepsCount" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                            Quantidade de Etapas (2 a 366)
+                        </label>
+                        <input type="number" id="challengeStepsCount" min="2" max="366" value="52" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#090E1A] border border-slate-700 focus:border-emerald-400 focus:outline-none text-sm text-white">
+                    </div>
+
+                    <div>
+                        <label for="challengeBaseValue" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                            Valor Base / por Etapa (R$)
+                        </label>
+                        <input type="number" id="challengeBaseValue" min="0.01" max="1000000" step="0.01" value="5.00" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#090E1A] border border-slate-700 focus:border-emerald-400 focus:outline-none text-sm text-white">
+                    </div>
+                </div>
+
+                <!-- Prévia em Tempo Real -->
+                <div class="rounded-xl bg-[#090E1A] border border-emerald-500/30 p-4 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Meta Final Estimada</span>
+                        <span id="previewBadgeMode" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            Progressivo (i × Base)
+                        </span>
+                    </div>
+                    <div id="previewTotalGoal" class="text-2xl font-extrabold text-emerald-400">R$ 6.890,00</div>
+                    <p id="previewStepsSummary" class="text-xs text-slate-400 leading-relaxed">
+                        52 semanas: começa em R$ 5,00 na Sem 1 e chega a R$ 260,00 na Sem 52.
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" id="btnCancelNewChallenge" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-glow-sm transition-all cursor-pointer">
+                        Salvar Desafio
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação Próprio (Exclusão de Desafio) -->
+    <div id="confirmDeleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-2xl bg-[#0F172A] border border-slate-800 shadow-2xl p-6 space-y-4">
+            <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white">Excluir desafio?</h3>
+                    <p id="confirmDeleteMessage" class="text-sm text-slate-400 mt-1">
+                        Esta ação removerá o desafio e o progresso das etapas marcadas.
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button type="button" id="btnCancelDelete" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="button" id="btnConfirmDelete" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-500 hover:bg-rose-400 text-white transition-colors cursor-pointer">
+                    Excluir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Principal Síncrono: Garante UI, Estado, Eventos Imediatos e Ponte com Nuvem -->
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'cofre_esmeralda_cloud_cache_v1';
+
+            // Estado central da aplicação
+            const state = {
+                challenges: [],
+                filter: 'all',
+                pendingDeleteId: null,
+                toastTimer: null,
+                cloudHooks: null
+            };
+
+            const brlFormatter = new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            function formatBRL(val) {
+                return brlFormatter.format(Number(val) || 0);
+            }
+
+            function escapeHTML(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            // Banner de aviso retrátil
+            function showBanner(message, type) {
+                try {
+                    const banner = document.getElementById('alertBanner');
+                    const msgEl = document.getElementById('alertBannerMessage');
+                    const iconEl = document.getElementById('alertBannerIcon');
+                    if (!banner || !msgEl || !iconEl) return;
+
+                    msgEl.textContent = message;
+                    banner.classList.remove('hidden', 'border-sky-500/40', 'border-amber-500/40', 'border-emerald-500/40', 'border-rose-500/50');
+                    iconEl.className = 'p-2 rounded-xl shrink-0 mt-0.5 sm:mt-0';
+
+                    if (type === 'error') {
+                        banner.classList.add('border-rose-500/50');
+                        iconEl.classList.add('bg-rose-500/15', 'text-rose-400');
+                    } else if (type === 'warning') {
+                        banner.classList.add('border-amber-500/40');
+                        iconEl.classList.add('bg-amber-500/10', 'text-amber-400');
+                    } else if (type === 'success') {
+                        banner.classList.add('border-emerald-500/40');
+                        iconEl.classList.add('bg-emerald-500/10', 'text-emerald-400');
+                    } else {
+                        banner.classList.add('border-sky-500/40');
+                        iconEl.classList.add('bg-sky-500/10', 'text-sky-400');
+                    }
+                } catch (_) {
+                    // Evita falhas em cascata ao exibir banner
+                }
+            }
+
+            function hideBanner() {
+                const banner = document.getElementById('alertBanner');
+                if (banner) banner.classList.add('hidden');
+            }
+
+            function showToast(text) {
+                const toast = document.getElementById('saveToast');
+                const toastText = document.getElementById('saveToastText');
+                if (!toast || !toastText) return;
+
+                toastText.textContent = text || 'Salvo!';
+                toast.classList.remove('opacity-0', 'translate-y-1', 'pointer-events-none');
+                toast.classList.add('opacity-100', 'translate-y-0');
+
+                if (state.toastTimer) clearTimeout(state.toastTimer);
+                state.toastTimer = setTimeout(() => {
+                    toast.classList.remove('opacity-100', 'translate-y-0');
+                    toast.classList.add('opacity-0', 'translate-y-1', 'pointer-events-none');
+                }, 2600);
+            }
+
+            function normalizeChallengeItem(item, idx) {
+                const nowIso = new Date().toISOString();
+                const stepsRaw = Array.isArray(item.steps) ? item.steps : [];
+                const steps = stepsRaw.map((s, sIdx) => ({
+                    index: Number(s.index) || (sIdx + 1),
+                    amount: Number(s.amount) || 0,
+                    completed: Boolean(s.completed)
+                }));
+
+                return {
+                    id: String(item.id || ('ch-' + Date.now() + '-' + idx)),
+                    name: String(item.name || ('Desafio ' + (idx + 1))),
+                    frequency: ['daily', 'weekly', 'monthly'].includes(item.frequency) ? item.frequency : 'weekly',
+                    calcType: ['progressive', 'fixed'].includes(item.calcType) ? item.calcType : 'fixed',
+                    stepsCount: Number(item.stepsCount) || steps.length || 12,
+                    baseValue: Number(item.baseValue) || 10,
+                    createdAt: item.createdAt || nowIso,
+                    updatedAt: item.updatedAt || item.createdAt || nowIso,
+                    steps
+                };
+            }
+
+            // Desafios iniciais de demonstração apenas quando não há dados locais nem na nuvem
+            function createDefaultChallenges() {
+                const nowIso = new Date().toISOString();
+                return [
+                    {
+                        id: 'demo-52-semanas',
+                        name: 'Desafio das 52 Semanas',
+                        frequency: 'weekly',
+                        calcType: 'progressive',
+                        stepsCount: 52,
+                        baseValue: 5,
+                        createdAt: nowIso,
+                        updatedAt: nowIso,
+                        steps: Array.from({ length: 52 }, (_, idx) => {
+                            const n = idx + 1;
+                            return { index: n, amount: Number((n * 5).toFixed(2)), completed: n <= 4 };
+                        })
+                    },
+                    {
+                        id: 'demo-30-dias',
+                        name: 'Meta 30 Dias • Fundo Viagem',
+                        frequency: 'daily',
+                        calcType: 'fixed',
+                        stepsCount: 30,
+                        baseValue: 15,
+                        createdAt: nowIso,
+                        updatedAt: nowIso,
+                        steps: Array.from({ length: 30 }, (_, idx) => {
+                            const n = idx + 1;
+                            return { index: n, amount: 15, completed: n <= 5 };
+                        })
+                    }
+                ];
+            }
+
+            function loadLocalChallenges() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return null;
+                    const parsed = JSON.parse(raw);
+                    if (!Array.isArray(parsed)) return null;
+                    return parsed.map((c, idx) => normalizeChallengeItem(c, idx));
+                } catch (err) {
+                    showBanner('Não foi possível ler o cache local.', 'warning');
+                    return null;
+                }
+            }
+
+            function saveLocalChallenges() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.challenges));
+                } catch (_) {
+                    // Cache local opcional quando a nuvem está ativa
+                }
+            }
+
+            // Gravação direta na nuvem quando conectado; cache local + toast imediato
+            function persistMutation(actionDescription, localToastMsg) {
+                saveLocalChallenges();
+
+                if (state.cloudHooks && typeof state.cloudHooks.isAuthenticated === 'function' && state.cloudHooks.isAuthenticated()) {
+                    showToast('Sincronizando com a nuvem...');
+                    state.cloudHooks.pushChallenges(state.challenges, actionDescription)
+                        .then(() => {
+                            showToast('Salvo na nuvem!');
+                        })
+                        .catch((err) => {
+                            showBanner('Erro ao salvar na nuvem (' + actionDescription + '): ' + (err && err.message ? err.message : 'verifique conexão ou permissões'), 'error');
+                        });
+                } else {
+                    showToast(localToastMsg || 'Salvo localmente!');
+                }
+            }
+
+            function getFrequencyMeta(freq) {
+                if (freq === 'daily') {
+                    return { label: 'Dia a Dia', prefix: 'Dia', badge: 'bg-sky-500/15 text-sky-400 border-sky-500/30' };
+                }
+                if (freq === 'monthly') {
+                    return { label: 'Mensal', prefix: 'Mês', badge: 'bg-purple-500/15 text-purple-300 border-purple-500/30' };
+                }
+                return { label: 'Por Semanas', prefix: 'Sem', badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30' };
+            }
+
+            function renderSummary() {
+                let totalSaved = 0;
+                let totalGoal = 0;
+                let totalCompletedSteps = 0;
+                let completedChallenges = 0;
+
+                for (const c of state.challenges) {
+                    const steps = Array.isArray(c.steps) ? c.steps : [];
+                    let cSaved = 0;
+                    let cGoal = 0;
+                    let cDone = 0;
+
+                    for (const s of steps) {
+                        const amt = Number(s.amount) || 0;
+                        cGoal += amt;
+                        if (s.completed) {
+                            cSaved += amt;
+                            cDone++;
+                        }
+                    }
+
+                    totalSaved += cSaved;
+                    totalGoal += cGoal;
+                    totalCompletedSteps += cDone;
+                    if (steps.length > 0 && cDone === steps.length) {
+                        completedChallenges++;
+                    }
+                }
+
+                const remaining = Math.max(0, totalGoal - totalSaved);
+                const pct = totalGoal > 0 ? (totalSaved / totalGoal) * 100 : 0;
+
+                document.getElementById('summaryTotalSaved').textContent = formatBRL(totalSaved);
+                document.getElementById('summaryCompletedSteps').textContent = `${totalCompletedSteps} ${totalCompletedSteps === 1 ? 'etapa concluída' : 'etapas concluídas'} no total`;
+                document.getElementById('summaryTotalGoal').textContent = formatBRL(totalGoal);
+                document.getElementById('summaryRemaining').textContent = formatBRL(remaining);
+                document.getElementById('summaryChallengeCount').textContent = `${state.challenges.length} ${state.challenges.length === 1 ? 'desafio' : 'desafios'}`;
+                document.getElementById('summaryPercentage').textContent = `${pct.toFixed(1).replace('.', ',')}%`;
+                document.getElementById('summaryCompletedChallenges').textContent = `${completedChallenges} ${completedChallenges === 1 ? 'concluído' : 'concluídos'}`;
+                document.getElementById('summaryProgressBar').style.width = `${Math.min(100, pct)}%`;
+            }
+
+            function renderChallenges() {
+                const container = document.getElementById('challengesContainer');
+                const emptyState = document.getElementById('emptyState');
+                if (!container || !emptyState) return;
+
+                const filtered = state.filter === 'all'
+                    ? state.challenges
+                    : state.challenges.filter(c => c.frequency === state.filter);
+
+                if (filtered.length === 0) {
+                    container.innerHTML = '';
+                    container.classList.add('hidden');
+                    emptyState.classList.remove('hidden');
+
+                    const emptyTexts = {
+                        all: 'Nenhum desafio cadastrado ainda. Crie seu primeiro objetivo financeiro agora!',
+                        daily: 'Você ainda não tem desafios na categoria "Dia a Dia".',
+                        weekly: 'Você ainda não tem desafios na categoria "Por Semanas".',
+                        monthly: 'Você ainda não tem desafios na categoria "Mensal".'
+                    };
+                    document.getElementById('emptyStateSubtitle').textContent = emptyTexts[state.filter] || emptyTexts.all;
+                    return;
+                }
+
+                emptyState.classList.add('hidden');
+                container.classList.remove('hidden');
+
+                container.innerHTML = filtered.map(challenge => {
+                    const freqMeta = getFrequencyMeta(challenge.frequency);
+                    const isProgressive = challenge.calcType === 'progressive';
+                    const calcLabel = isProgressive ? 'Progressivo' : 'Valor Fixo';
+                    const calcBadge = isProgressive
+                        ? 'bg-amber-500/10 text-amber-300 border-amber-500/25'
+                        : 'bg-slate-800 text-slate-300 border-slate-700';
+
+                    const steps = Array.isArray(challenge.steps) ? challenge.steps : [];
+                    const totalSteps = steps.length;
+                    const completedSteps = steps.filter(s => Boolean(s.completed)).length;
+                    const isAllDone = totalSteps > 0 && completedSteps === totalSteps;
+
+                    const savedAmount = steps.reduce((acc, s) => acc + (s.completed ? (Number(s.amount) || 0) : 0), 0);
+                    const goalAmount = steps.reduce((acc, s) => acc + (Number(s.amount) || 0), 0);
+                    const pct = goalAmount > 0 ? (savedAmount / goalAmount) * 100 : 0;
+
+                    const stepsMarkup = steps.map(step => {
+                        const idx = Number(step.index);
+                        const amt = Number(step.amount) || 0;
+                        if (step.completed) {
+                            return `
+                                <button type="button"
+                                    data-action="toggle-step"
+                                    data-challenge-id="${escapeHTML(challenge.id)}"
+                                    data-step-index="${idx}"
+                                    title="Desmarcar ${freqMeta.prefix} ${idx}"
+                                    class="step-completed-glow flex flex-col items-center justify-center p-2.5 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-slate-950 font-bold border border-emerald-300 transition-all hover:scale-[1.03] active:scale-95 cursor-pointer">
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-tight">
+                                        <span>${freqMeta.prefix} ${idx}</span>
+                                        <svg class="w-3.5 h-3.5 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </span>
+                                    <span class="text-xs font-extrabold mt-0.5">${formatBRL(amt)}</span>
+                                </button>
+                            `;
+                        }
+                        return `
+                            <button type="button"
+                                data-action="toggle-step"
+                                data-challenge-id="${escapeHTML(challenge.id)}"
+                                data-step-index="${idx}"
+                                title="Marcar ${freqMeta.prefix} ${idx} como concluída"
+                                class="group flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#090E1A] hover:bg-slate-800/90 text-slate-300 border border-slate-800 hover:border-emerald-500/50 transition-all hover:scale-[1.02] active:scale-95 cursor-pointer">
+                                <span class="text-[11px] font-medium text-slate-400 group-hover:text-emerald-400 transition-colors">${freqMeta.prefix} ${idx}</span>
+                                <span class="text-xs font-bold text-slate-200 mt-0.5">${formatBRL(amt)}</span>
+                            </button>
+                        `;
+                    }).join('');
+
+                    return `
+                        <article class="rounded-2xl bg-[#0F172A] border ${isAllDone ? 'border-emerald-500/60 shadow-emerald-glow-sm' : 'border-slate-800'} p-5 sm:p-6 flex flex-col justify-between gap-4 transition-all">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="space-y-2">
+                                    <div class="flex items-center flex-wrap gap-2">
+                                        <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border ${freqMeta.badge}">
+                                            ${freqMeta.label}
+                                        </span>
+                                        <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border ${calcBadge}">
+                                            ${calcLabel}
+                                        </span>
+                                        ${isAllDone ? `
+                                            <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-emerald-500 text-slate-950 tracking-wide shadow-emerald-glow-sm">
+                                                CONCLUÍDO!
+                                            </span>
+                                        ` : ''}
+                                    </div>
+                                    <h3 class="text-lg sm:text-xl font-bold text-white leading-snug">${escapeHTML(challenge.name)}</h3>
+                                </div>
+
+                                <button type="button"
+                                    data-action="delete-challenge"
+                                    data-challenge-id="${escapeHTML(challenge.id)}"
+                                    title="Excluir desafio"
+                                    aria-label="Excluir desafio ${escapeHTML(challenge.name)}"
+                                    class="p-2 rounded-xl bg-[#090E1A] hover:bg-rose-500/15 text-slate-400 hover:text-rose-400 border border-slate-800 hover:border-rose-500/30 transition-all shrink-0 cursor-pointer">
+                                    <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div class="space-y-2">
+                                <div class="flex items-end justify-between text-xs sm:text-sm">
+                                    <div>
+                                        <span class="text-emerald-400 font-extrabold text-base sm:text-lg">${formatBRL(savedAmount)}</span>
+                                        <span class="text-slate-400"> de ${formatBRL(goalAmount)}</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="font-bold text-white">${pct.toFixed(1).replace('.', ',')}%</span>
+                                        <span class="text-slate-400 text-xs ml-1">(${completedSteps}/${totalSteps})</span>
+                                    </div>
+                                </div>
+                                <div class="w-full h-2.5 rounded-full bg-[#090E1A] border border-slate-800 overflow-hidden">
+                                    <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all duration-300" style="width: ${Math.min(100, pct)}%"></div>
+                                </div>
+                            </div>
+
+                            <div class="pt-1">
+                                <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+                                    <span>Clique em uma etapa para alternar</span>
+                                    <span>${completedSteps} de ${totalSteps} concluídas</span>
+                                </div>
+                                <div class="steps-scroll max-h-60 overflow-y-auto pr-1.5 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
+                                    ${stepsMarkup}
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            function renderAll() {
+                renderSummary();
+                renderChallenges();
+            }
+
+            // Modal Novo Desafio
+            function updateNewChallengePreview() {
+                const freq = document.getElementById('challengeFrequency').value;
+                const calcType = document.getElementById('challengeCalcType').value;
+                const rawSteps = parseInt(document.getElementById('challengeStepsCount').value, 10);
+                const rawBase = parseFloat(document.getElementById('challengeBaseValue').value);
+
+                const stepsCount = Number.isFinite(rawSteps) ? Math.max(2, Math.min(366, rawSteps)) : 2;
+                const baseValue = Number.isFinite(rawBase) && rawBase > 0 ? rawBase : 0;
+
+                const freqMeta = getFrequencyMeta(freq);
+                const unitPlural = freq === 'daily' ? 'dias' : (freq === 'monthly' ? 'meses' : 'semanas');
+
+                let totalEstimated = 0;
+                let summaryText = '';
+
+                if (calcType === 'progressive') {
+                    totalEstimated = ((stepsCount * (stepsCount + 1)) / 2) * baseValue;
+                    const lastAmt = stepsCount * baseValue;
+                    summaryText = `${stepsCount} ${unitPlural}: começa com ${formatBRL(baseValue)} em ${freqMeta.prefix} 1 e chega a ${formatBRL(lastAmt)} em ${freqMeta.prefix} ${stepsCount}.`;
+                    document.getElementById('previewBadgeMode').textContent = 'Progressivo (i × Base)';
+                } else {
+                    totalEstimated = stepsCount * baseValue;
+                    summaryText = `${stepsCount} ${unitPlural} com valor fixo de ${formatBRL(baseValue)} por etapa.`;
+                    document.getElementById('previewBadgeMode').textContent = 'Valor Fixo';
+                }
+
+                document.getElementById('previewTotalGoal').textContent = formatBRL(totalEstimated);
+                document.getElementById('previewStepsSummary').textContent = summaryText;
+            }
+
+            function openNewChallengeModal() {
+                const modal = document.getElementById('newChallengeModal');
+                const form = document.getElementById('newChallengeForm');
+                if (!modal || !form) return;
+
+                form.reset();
+                document.getElementById('challengeFrequency').value = 'weekly';
+                document.getElementById('challengeCalcType').value = 'progressive';
+                document.getElementById('challengeStepsCount').value = '52';
+                document.getElementById('challengeBaseValue').value = '5.00';
+                updateNewChallengePreview();
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                    const nameInput = document.getElementById('challengeName');
+                    if (nameInput) nameInput.focus();
+                }, 40);
+            }
+
+            function closeNewChallengeModal() {
+                const modal = document.getElementById('newChallengeModal');
+                if (!modal) return;
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            function handleFrequencyPreset() {
+                const freq = document.getElementById('challengeFrequency').value;
+                const stepsEl = document.getElementById('challengeStepsCount');
+                const baseEl = document.getElementById('challengeBaseValue');
+
+                if (freq === 'daily') {
+                    stepsEl.value = '30';
+                    baseEl.value = '2.00';
+                } else if (freq === 'monthly') {
+                    stepsEl.value = '12';
+                    baseEl.value = '100.00';
+                } else {
+                    stepsEl.value = '52';
+                    baseEl.value = '5.00';
+                }
+                updateNewChallengePreview();
+            }
+
+            function handleCreateChallengeSubmit(e) {
+                e.preventDefault();
+                try {
+                    const name = document.getElementById('challengeName').value.trim();
+                    const frequency = document.getElementById('challengeFrequency').value;
+                    const calcType = document.getElementById('challengeCalcType').value;
+                    const parsedSteps = parseInt(document.getElementById('challengeStepsCount').value, 10);
+                    const parsedBase = parseFloat(document.getElementById('challengeBaseValue').value);
+
+                    if (!name) {
+                        showBanner('Informe um nome para o desafio.', 'warning');
+                        return;
+                    }
+
+                    const stepsCount = Number.isFinite(parsedSteps) ? Math.max(2, Math.min(366, parsedSteps)) : 12;
+                    const baseValue = Number.isFinite(parsedBase) && parsedBase > 0 ? parsedBase : 1;
+
+                    const steps = Array.from({ length: stepsCount }, (_, idx) => {
+                        const i = idx + 1;
+                        const amount = calcType === 'progressive'
+                            ? Number((i * baseValue).toFixed(2))
+                            : Number(baseValue.toFixed(2));
+                        return { index: i, amount, completed: false };
+                    });
+
+                    const nowIso = new Date().toISOString();
+                    const newChallenge = {
+                        id: 'ch-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+                        name,
+                        frequency,
+                        calcType,
+                        stepsCount,
+                        baseValue,
+                        createdAt: nowIso,
+                        updatedAt: nowIso,
+                        steps
+                    };
+
+                    state.challenges.unshift(newChallenge);
+                    closeNewChallengeModal();
+
+                    if (state.filter !== 'all' && state.filter !== frequency) {
+                        setActiveFilter('all');
+                    } else {
+                        renderAll();
+                    }
+
+                    persistMutation('criar desafio', 'Novo desafio salvo localmente!');
+                } catch (err) {
+                    showBanner('Erro ao criar desafio: ' + err.message, 'error');
+                }
+            }
+
+            // Modal Próprio de Confirmação de Exclusão
+            function openDeleteModal(challengeId) {
+                const target = state.challenges.find(c => c.id === challengeId);
+                if (!target) return;
+
+                state.pendingDeleteId = challengeId;
+                const msgEl = document.getElementById('confirmDeleteMessage');
+                if (msgEl) {
+                    msgEl.textContent = `Deseja realmente excluir "${target.name}"? Esta ação será sincronizada com sua conta e apagará o progresso deste desafio.`;
+                }
+
+                const modal = document.getElementById('confirmDeleteModal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+            }
+
+            function closeDeleteModal() {
+                state.pendingDeleteId = null;
+                const modal = document.getElementById('confirmDeleteModal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+            }
+
+            function confirmDeleteChallenge() {
+                if (!state.pendingDeleteId) return;
+                const idToRemove = state.pendingDeleteId;
+                state.challenges = state.challenges.filter(c => c.id !== idToRemove);
+                closeDeleteModal();
+                renderAll();
+                persistMutation('excluir desafio', 'Desafio excluído localmente!');
+            }
+
+            function toggleStepCompletion(challengeId, stepIndex) {
+                const challenge = state.challenges.find(c => c.id === challengeId);
+                if (!challenge || !Array.isArray(challenge.steps)) return;
+
+                const step = challenge.steps.find(s => Number(s.index) === Number(stepIndex));
+                if (!step) return;
+
+                step.completed = !step.completed;
+                challenge.updatedAt = new Date().toISOString();
+                renderAll();
+                persistMutation(
+                    step.completed ? 'marcar etapa' : 'desmarcar etapa',
+                    step.completed ? 'Etapa marcada localmente!' : 'Etapa desmarcada localmente!'
+                );
+            }
+
+            function setActiveFilter(filterValue) {
+                state.filter = filterValue;
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    if (btn.dataset.filter === filterValue) {
+                        btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-emerald-500 text-slate-950 shadow-emerald-glow-sm';
+                    } else {
+                        btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer bg-[#0F172A] text-slate-300 border border-slate-800 hover:border-slate-700';
+                    }
+                });
+                renderChallenges();
+            }
+
+            // Exportar & Importar JSON
+            function exportJSON() {
+                try {
+                    const data = JSON.stringify({
+                        app: 'Cofre Esmeralda',
+                        exportedAt: new Date().toISOString(),
+                        challenges: state.challenges
+                    }, null, 2);
+
+                    const blob = new Blob([data], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    const stamp = new Date().toISOString().slice(0, 10);
+                    a.href = url;
+                    a.download = `cofre-esmeralda-${stamp}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast('Backup JSON exportado!');
+                } catch (err) {
+                    showBanner('Erro ao exportar JSON: ' + err.message, 'error');
+                }
+            }
+
+            function triggerImportJSON() {
+                const fileInput = document.getElementById('importFileInput');
+                if (!fileInput) return;
+                fileInput.value = '';
+                fileInput.click();
+            }
+
+            function handleImportJSONChange(e) {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    try {
+                        const parsed = JSON.parse(ev.target.result);
+                        const rawList = Array.isArray(parsed) ? parsed : parsed.challenges;
+                        if (!Array.isArray(rawList)) {
+                            throw new Error('Estrutura JSON inválida.');
+                        }
+
+                        const nowIso = new Date().toISOString();
+                        const normalized = rawList.map((item, idx) => normalizeChallengeItem({
+                            ...item,
+                            id: String(item.id || ('imp-' + Date.now() + '-' + idx)),
+                            updatedAt: nowIso
+                        }, idx)).filter(c => c.steps.length > 0);
+
+                        if (normalized.length === 0) {
+                            throw new Error('Nenhum desafio com etapas encontrado.');
+                        }
+
+                        state.challenges = normalized;
+                        renderAll();
+                        persistMutation('importar JSON', 'Desafios importados localmente!');
+                        showBanner(`${normalized.length} desafio(s) importado(s) e sincronizado(s).`, 'success');
+                    } catch (err) {
+                        showBanner('Falha ao importar JSON: ' + err.message, 'warning');
+                    }
+                };
+                reader.onerror = function () {
+                    showBanner('Não foi possível ler o arquivo selecionado.', 'error');
+                };
+                reader.readAsText(file);
+            }
+
+            // Registro imediato de todos os listeners de UI no DOMContentLoaded
+            function bindImmediateEvents() {
+                document.getElementById('btnNewChallenge')?.addEventListener('click', openNewChallengeModal);
+                document.getElementById('btnEmptyCreateChallenge')?.addEventListener('click', openNewChallengeModal);
+                document.getElementById('btnCloseNewChallengeModal')?.addEventListener('click', closeNewChallengeModal);
+                document.getElementById('btnCancelNewChallenge')?.addEventListener('click', closeNewChallengeModal);
+                document.getElementById('newChallengeForm')?.addEventListener('submit', handleCreateChallengeSubmit);
+
+                document.getElementById('challengeFrequency')?.addEventListener('change', handleFrequencyPreset);
+                document.getElementById('challengeCalcType')?.addEventListener('change', updateNewChallengePreview);
+                document.getElementById('challengeStepsCount')?.addEventListener('input', updateNewChallengePreview);
+                document.getElementById('challengeBaseValue')?.addEventListener('input', updateNewChallengePreview);
+
+                document.getElementById('btnCancelDelete')?.addEventListener('click', closeDeleteModal);
+                document.getElementById('btnConfirmDelete')?.addEventListener('click', confirmDeleteChallenge);
+
+                document.getElementById('btnCloseBanner')?.addEventListener('click', hideBanner);
+
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        setActiveFilter(btn.dataset.filter || 'all');
+                    });
+                });
+
+                document.getElementById('btnExportJSON')?.addEventListener('click', exportJSON);
+                document.getElementById('btnImportJSON')?.addEventListener('click', triggerImportJSON);
+                document.getElementById('importFileInput')?.addEventListener('change', handleImportJSONChange);
+
+                document.getElementById('btnAuthAction')?.addEventListener('click', () => {
+                    if (state.cloudHooks && typeof state.cloudHooks.toggleGoogleAuth === 'function') {
+                        state.cloudHooks.toggleGoogleAuth();
+                    } else {
+                        showBanner('Conectando ao serviço Google... se persistir, verifique sua conexão.', 'info');
+                    }
+                });
+
+                const challengesEl = document.getElementById('challengesContainer');
+                if (challengesEl) {
+                    challengesEl.addEventListener('click', (event) => {
+                        const actionBtn = event.target.closest('[data-action]');
+                        if (!actionBtn || !challengesEl.contains(actionBtn)) return;
+
+                        const action = actionBtn.dataset.action;
+                        const challengeId = actionBtn.dataset.challengeId;
+
+                        if (action === 'delete-challenge' && challengeId) {
+                            openDeleteModal(challengeId);
+                        } else if (action === 'toggle-step' && challengeId) {
+                            const stepIndex = parseInt(actionBtn.dataset.stepIndex, 10);
+                            if (Number.isFinite(stepIndex)) {
+                                toggleStepCompletion(challengeId, stepIndex);
+                            }
+                        }
+                    });
+                }
+
+                document.getElementById('newChallengeModal')?.addEventListener('click', (e) => {
+                    if (e.target.id === 'newChallengeModal') closeNewChallengeModal();
+                });
+                document.getElementById('confirmDeleteModal')?.addEventListener('click', (e) => {
+                    if (e.target.id === 'confirmDeleteModal') closeDeleteModal();
+                });
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        closeNewChallengeModal();
+                        closeDeleteModal();
+                    }
+                });
+            }
+
+            window.addEventListener('error', (event) => {
+                showBanner('Ocorreu um erro inesperado na página: ' + (event.message || 'erro interno'), 'error');
+            });
+
+            window.addEventListener('unhandledrejection', (event) => {
+                const reasonMsg = event.reason && event.reason.message ? event.reason.message : String(event.reason || 'falha assíncrona');
+                showBanner('Aviso de sincronização: ' + reasonMsg, 'warning');
+            });
+
+            // Ponte pública entre a UI e o módulo Firebase em tempo real
+            window.CofreEsmeraldaApp = {
+                getChallenges: () => state.challenges,
+                normalizeChallengeItem,
+                applyCloudSnapshot: (cloudList) => {
+                    if (!Array.isArray(cloudList)) return;
+                    state.challenges = cloudList.map((c, idx) => normalizeChallengeItem(c, idx));
+                    saveLocalChallenges();
+                    renderAll();
+                },
+                registerCloudHooks: (hooks) => {
+                    state.cloudHooks = hooks;
+                },
+                showBanner,
+                showToast
+            };
+
+            document.addEventListener('DOMContentLoaded', () => {
+                try {
+                    const saved = loadLocalChallenges();
+                    if (saved && saved.length > 0) {
+                        state.challenges = saved;
+                    } else {
+                        state.challenges = createDefaultChallenges();
+                        saveLocalChallenges();
+                    }
+                    bindImmediateEvents();
+                    renderAll();
+                } catch (initErr) {
+                    showBanner('Erro ao iniciar a interface: ' + initErr.message, 'error');
+                }
+            });
+        })();
+    </script>
+
+    <!-- Módulo Firebase v11.1.0 (Cloud Firestore + Google Auth + Analytics) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-analytics.js";
-        import { 
-            getAuth, 
-            GoogleAuthProvider, 
-            signInWithPopup, 
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
             signInWithRedirect,
             getRedirectResult,
-            signOut, 
-            onAuthStateChanged 
+            signOut,
+            onAuthStateChanged
         } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
-        import { 
-            getFirestore, 
-            doc, 
-            setDoc, 
-            getDoc, 
-            onSnapshot 
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            onSnapshot
         } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
-        // =========================================================================
-        // CONFIGURAÇÃO OFICIAL DO FIREBASE (PROJETO: guardar-50296)
-        // =========================================================================
         const firebaseConfig = {
             apiKey: "AIzaSyDoSosVz0sYnTmo-0n-kbf_lqJYoQi3BBA",
             authDomain: "guardar-50296.firebaseapp.com",
@@ -336,898 +1189,307 @@
             measurementId: "G-454X6E1PYC"
         };
 
-        // Inicializa Firebase App, Analytics, Auth e Firestore
-        const app = initializeApp(firebaseConfig);
-        let analytics = null;
-        try {
-            analytics = getAnalytics(app);
-        } catch (analyticsErr) {
-            console.warn("Analytics ignorado neste ambiente:", analyticsErr);
-        }
+        function setCloudIndicator(mode, label) {
+            const dot = document.getElementById('cloudStatusDot');
+            const txt = document.getElementById('cloudStatusText');
+            if (txt) txt.textContent = label;
+            if (!dot) return;
 
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        const googleProvider = new GoogleAuthProvider();
-        googleProvider.setCustomParameters({ prompt: 'select_account' });
-
-        // =========================================================================
-        // ESTADO GLOBAL & ARMAZENAMENTO LOCAL (BACKUP / MODO OFFLINE)
-        // =========================================================================
-        const LOCAL_STORAGE_KEY = 'cofre_esmeralda_challenges_v1';
-        let challenges = [];
-        let currentFilter = 'all';
-        let toastTimeout = null;
-        let pendingDeleteId = null;
-
-        let currentUser = null;
-        let unsubscribeSnapshot = null;
-        let isInitialCloudSyncDone = false;
-
-        // Formatador Monetário Brasileiro (pt-BR)
-        const brlFormatter = new Intl.NumberFormat('pt-BR', {
-            style: 'currency',
-            currency: 'BRL',
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        });
-
-        function formatBRL(value) {
-            return brlFormatter.format(Number(value) || 0);
-        }
-
-        // =========================================================================
-        // DADOS INICIAIS & CACHE LOCAL (localStorage)
-        // =========================================================================
-        function createDefaultDemoChallenges() {
-            const demo52Weeks = {
-                id: 'demo-52-semanas',
-                name: 'Desafio das 52 Semanas',
-                frequency: 'weekly',
-                calcType: 'progressive',
-                stepsCount: 52,
-                baseValue: 5,
-                createdAt: new Date().toISOString(),
-                steps: Array.from({ length: 52 }, (_, idx) => {
-                    const stepNum = idx + 1;
-                    return {
-                        index: stepNum,
-                        amount: stepNum * 5,
-                        completed: stepNum <= 4
-                    };
-                })
-            };
-
-            const demo30Days = {
-                id: 'demo-30-dias-viagem',
-                name: 'Meta 30 Dias • Fundo Viagem',
-                frequency: 'daily',
-                calcType: 'fixed',
-                stepsCount: 30,
-                baseValue: 15,
-                createdAt: new Date().toISOString(),
-                steps: Array.from({ length: 30 }, (_, idx) => {
-                    const stepNum = idx + 1;
-                    return {
-                        index: stepNum,
-                        amount: 15,
-                        completed: stepNum <= 7
-                    };
-                })
-            };
-
-            return [demo52Weeks, demo30Days];
-        }
-
-        function loadFromLocalStorage() {
-            try {
-                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) {
-                        return parsed;
-                    }
-                }
-            } catch (e) {
-                console.warn('Erro ao ler localStorage:', e);
-            }
-            return null;
-        }
-
-        function saveToLocalStorage(list) {
-            try {
-                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
-            } catch (e) {
-                console.warn('Erro ao salvar no localStorage:', e);
-            }
-        }
-
-        // Mescla desafios locais criados offline com os da nuvem sem duplicar IDs
-        function mergeChallengesLists(cloudList, localList) {
-            const map = new Map();
-            cloudList.forEach(item => map.set(item.id, item));
-
-            let hasNewLocalItems = false;
-            localList.forEach(localItem => {
-                // Ignora os demos padrão se o usuário já possui dados reais na nuvem
-                const isDemo = localItem.id.startsWith('demo-');
-                if (!map.has(localItem.id) && (!isDemo || cloudList.length === 0)) {
-                    map.set(localItem.id, localItem);
-                    hasNewLocalItems = true;
-                }
-            });
-
-            return {
-                merged: Array.from(map.values()),
-                hasNewLocalItems
-            };
-        }
-
-        // =========================================================================
-        // INICIALIZAÇÃO DA AUTENTICAÇÃO E CLOUD FIRESTORE
-        // =========================================================================
-        async function initFirebaseIntegration() {
-            // Carrega dados locais imediatamente para resposta instantânea na tela
-            const cachedLocal = loadFromLocalStorage();
-            if (cachedLocal && cachedLocal.length > 0) {
-                challenges = cachedLocal;
+            dot.className = 'w-2 h-2 rounded-full';
+            if (mode === 'connected') {
+                dot.classList.add('bg-emerald-400', 'shadow-emerald-glow-sm');
+            } else if (mode === 'syncing') {
+                dot.classList.add('bg-sky-400', 'animate-pulse');
+            } else if (mode === 'error') {
+                dot.classList.add('bg-rose-500');
             } else {
-                challenges = createDefaultDemoChallenges();
-                saveToLocalStorage(challenges);
+                dot.classList.add('bg-amber-400');
             }
-            renderAll();
+        }
 
-            // Trata retorno caso o login tenha ocorrido via signInWithRedirect
-            try {
-                await getRedirectResult(auth);
-            } catch (redirectError) {
-                handleFirebaseError(redirectError, 'Erro ao concluir redirecionamento do Google');
-            }
+        function updateUserHeader(user) {
+            const btnText = document.getElementById('btnAuthText');
+            const iconGoogle = document.getElementById('iconGoogle');
+            const chip = document.getElementById('userProfileChip');
+            const avatar = document.getElementById('userAvatarImg');
+            const label = document.getElementById('userDisplayLabel');
 
-            // Observa estado de autenticação do Firebase
-            onAuthStateChanged(auth, async (user) => {
-                currentUser = user;
-                updateAuthUI(user);
-
-                if (user) {
-                    isInitialCloudSyncDone = false;
-                    updateCloudStatus('syncing', 'Sincronizando...');
-                    await subscribeToUserFirestore(user);
-                } else {
-                    if (unsubscribeSnapshot) {
-                        unsubscribeSnapshot();
-                        unsubscribeSnapshot = null;
+            if (user) {
+                if (btnText) btnText.textContent = 'Sair da Conta';
+                if (iconGoogle) {
+                    iconGoogle.classList.remove('text-sky-400');
+                    iconGoogle.classList.add('text-rose-400');
+                }
+                if (chip) {
+                    chip.classList.remove('hidden');
+                    chip.classList.add('inline-flex');
+                }
+                if (label) {
+                    label.textContent = user.displayName || user.email || 'Conta Google';
+                }
+                if (avatar) {
+                    if (user.photoURL) {
+                        avatar.src = user.photoURL;
+                        avatar.classList.remove('hidden');
+                    } else {
+                        avatar.classList.add('hidden');
                     }
-                    updateCloudStatus('offline', 'Offline / Modo Local');
+                }
+            } else {
+                if (btnText) btnText.textContent = 'Conectar Google';
+                if (iconGoogle) {
+                    iconGoogle.classList.remove('text-rose-400');
+                    iconGoogle.classList.add('text-sky-400');
+                }
+                if (chip) {
+                    chip.classList.add('hidden');
+                    chip.classList.remove('inline-flex');
+                }
+            }
+        }
+
+        function parseTimestampMs(val) {
+            if (!val) return 0;
+            if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+            if (typeof val === 'string') {
+                const t = Date.parse(val);
+                return Number.isNaN(t) ? 0 : t;
+            }
+            if (typeof val === 'object' && typeof val.toMillis === 'function') {
+                return val.toMillis();
+            }
+            if (typeof val === 'object' && typeof val.seconds === 'number') {
+                return val.seconds * 1000;
+            }
+            return 0;
+        }
+
+        // Mescla desafios locais e da nuvem sem duplicar IDs, priorizando o mais recente (updatedAt)
+        function mergeChallengesByRecency(localList, cloudList) {
+            const normalize = window.CofreEsmeraldaApp?.normalizeChallengeItem || ((x) => x);
+            const cloudNormalized = (Array.isArray(cloudList) ? cloudList : []).map((c, i) => normalize(c, i));
+            const localNormalized = (Array.isArray(localList) ? localList : []).map((c, i) => normalize(c, i));
+
+            const mergedMap = new Map();
+
+            cloudNormalized.forEach(item => {
+                mergedMap.set(item.id, item);
+            });
+
+            localNormalized.forEach(localItem => {
+                const isDemo = String(localItem.id).startsWith('demo-');
+                const existing = mergedMap.get(localItem.id);
+
+                if (!existing) {
+                    if (!isDemo || cloudNormalized.length === 0) {
+                        mergedMap.set(localItem.id, localItem);
+                    }
+                } else {
+                    const localMs = parseTimestampMs(localItem.updatedAt || localItem.createdAt);
+                    const cloudMs = parseTimestampMs(existing.updatedAt || existing.createdAt);
+                    if (localMs > cloudMs) {
+                        mergedMap.set(localItem.id, localItem);
+                    }
                 }
             });
+
+            return Array.from(mergedMap.values());
         }
 
-        async function subscribeToUserFirestore(user) {
-            if (!db || !user) return;
-            if (unsubscribeSnapshot) unsubscribeSnapshot();
-
-            // Documento principal do usuário no Cloud Firestore: users/{uid}
-            const userDocRef = doc(db, 'users', user.uid);
-
+        try {
+            const app = initializeApp(firebaseConfig);
             try {
-                // Verifica inicialmente se já existem dados na nuvem para migrar/mesclar dados locais criados offline
-                const initialSnap = await getDoc(userDocRef);
-                const localBackup = loadFromLocalStorage() || [];
+                getAnalytics(app);
+            } catch (_) {
+                // Analytics opcional quando bloqueado por privacidade/ambiente
+            }
 
-                if (initialSnap.exists()) {
-                    const cloudData = initialSnap.data();
-                    const cloudChallenges = Array.isArray(cloudData.challenges) ? cloudData.challenges : [];
-                    const { merged, hasNewLocalItems } = mergeChallengesLists(cloudChallenges, localBackup);
+            const auth = getAuth(app);
+            const db = getFirestore(app);
+            const provider = new GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: 'select_account' });
 
-                    challenges = merged;
-                    saveToLocalStorage(challenges);
-                    renderAll();
+            let currentUser = null;
+            let unsubSnapshot = null;
+            let isWritingToCloud = false;
 
-                    if (hasNewLocalItems) {
-                        await setDoc(userDocRef, {
-                            uid: user.uid,
-                            email: user.email || null,
-                            displayName: user.displayName || null,
-                            challenges: challenges,
-                            updatedAt: new Date().toISOString()
-                        }, { merge: true });
-                        triggerSaveToast('Desafios locais mesclados na nuvem!');
-                    }
-                } else {
-                    // Primeiro login do usuário: sobe os desafios locais atuais para a nuvem
-                    await setDoc(userDocRef, {
-                        uid: user.uid,
-                        email: user.email || null,
-                        displayName: user.displayName || null,
-                        challenges: challenges,
-                        createdAt: new Date().toISOString(),
-                        updatedAt: new Date().toISOString()
-                    });
-                    triggerSaveToast('Cofre sincronizado na nuvem!');
+            function handleCloudError(err, contextMsg) {
+                setCloudIndicator('error', 'Erro na Nuvem');
+                const code = err && err.code ? err.code : '';
+                if (code === 'auth/unauthorized-domain') {
+                    const host = window.location.hostname || 'este domínio';
+                    window.CofreEsmeraldaApp?.showBanner(
+                        `Domínio "${host}" não autorizado no Firebase Auth. Adicione-o em Firebase Console > Authentication > Settings > Domínios autorizados.`,
+                        'error'
+                    );
+                } else if (code === 'permission-denied') {
+                    window.CofreEsmeraldaApp?.showBanner(
+                        'Permissão negada no Cloud Firestore. Verifique as regras de segurança para permitir leitura/escrita em users/{uid}.',
+                        'error'
+                    );
+                } else if (code === 'unavailable' || code === 'network-request-failed') {
+                    window.CofreEsmeraldaApp?.showBanner(
+                        `Sem conexão com a nuvem (${contextMsg}). Verifique sua internet para sincronizar entre PC e celular.`,
+                        'warning'
+                    );
+                } else if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+                    window.CofreEsmeraldaApp?.showBanner(
+                        `${contextMsg}: ${err && err.message ? err.message : 'erro inesperado'}`,
+                        'error'
+                    );
+                }
+            }
+
+            // Gravação direta no documento users/{uid} do Cloud Firestore
+            async function writeChallengesToFirestore(challengesList, actionLabel) {
+                if (!currentUser) {
+                    throw new Error('Usuário não autenticado com Google.');
                 }
 
-                isInitialCloudSyncDone = true;
-                updateCloudStatus('synced', 'Sincronizado na Nuvem');
+                const normalize = window.CofreEsmeraldaApp?.normalizeChallengeItem || ((x) => x);
+                const sanitized = (Array.isArray(challengesList) ? challengesList : []).map((c, idx) => normalize(c, idx));
 
-                // Listener em tempo real para alterações em outros dispositivos/abas
-                unsubscribeSnapshot = onSnapshot(userDocRef, (docSnap) => {
-                    if (docSnap.exists()) {
-                        const data = docSnap.data();
-                        if (data && Array.isArray(data.challenges)) {
-                            challenges = data.challenges;
-                            saveToLocalStorage(challenges);
-                            renderAll();
-                        }
-                    }
-                    updateCloudStatus('synced', 'Sincronizado na Nuvem');
-                }, (snapshotError) => {
-                    handleFirebaseError(snapshotError, 'Falha na escuta em tempo real do Firestore');
-                });
-
-            } catch (error) {
-                handleFirebaseError(error, 'Erro ao acessar o Cloud Firestore');
-            }
-        }
-
-        async function persistChallenges(showToastNotification = true) {
-            // 1. Sempre salva no localStorage imediatamente (garantia offline)
-            saveToLocalStorage(challenges);
-
-            if (showToastNotification) {
-                triggerSaveToast(currentUser ? 'Salvo na nuvem!' : 'Salvo localmente!');
-            }
-
-            // 2. Se estiver autenticado com Google, grava no Cloud Firestore
-            if (currentUser && db) {
-                updateCloudStatus('syncing', 'Sincronizando...');
+                setCloudIndicator('syncing', 'Sincronizando...');
+                isWritingToCloud = true;
                 try {
                     const userDocRef = doc(db, 'users', currentUser.uid);
                     await setDoc(userDocRef, {
                         uid: currentUser.uid,
                         email: currentUser.email || null,
                         displayName: currentUser.displayName || null,
-                        challenges: challenges,
+                        challenges: sanitized,
                         updatedAt: new Date().toISOString()
                     }, { merge: true });
-
-                    updateCloudStatus('synced', 'Sincronizado na Nuvem');
+                    setCloudIndicator('connected', 'Conectado na Nuvem');
                 } catch (err) {
-                    handleFirebaseError(err, 'Erro ao salvar no Firestore');
+                    handleCloudError(err, actionLabel || 'gravação no Firestore');
+                    throw err;
+                } finally {
+                    setTimeout(() => {
+                        isWritingToCloud = false;
+                    }, 120);
                 }
             }
-        }
 
-        // =========================================================================
-        // TRATAMENTO INTELIGENTE DE ERROS FIREBASE (DOMÍNIO / PERMISSÕES)
-        // =========================================================================
-        function handleFirebaseError(error, contextMessage) {
-            console.error(contextMessage, error);
-            updateCloudStatus('error', 'Erro de Permissão / Nuvem');
-
-            const code = error?.code || '';
-            if (code === 'auth/unauthorized-domain') {
-                const currentHost = window.location.hostname || 'este domínio';
-                showBanner(
-                    `Domínio não autorizado (${currentHost}): Acesse o Console do Firebase > Authentication > Settings > Domínios autorizados e adicione "${currentHost}" para habilitar o login com Google no GitHub Pages.`,
-                    'error'
-                );
-            } else if (code === 'permission-denied' || code === 'missing-or-insufficient-permissions') {
-                showBanner(
-                    'Permissão negada no Cloud Firestore: Verifique se o banco Firestore está criado no Console do Firebase e se as Regras de Segurança permitem leitura/escrita para usuários autenticados em users/{userId}.',
-                    'error'
-                );
-            } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-                updateCloudStatus(currentUser ? 'synced' : 'offline', currentUser ? 'Sincronizado na Nuvem' : 'Offline / Modo Local');
-            } else {
-                showBanner(
-                    `${contextMessage}: ${error?.message || 'Verifique sua conexão ou as configurações do projeto Firebase.'}`,
-                    'warning'
-                );
-            }
-        }
-
-        // =========================================================================
-        // AUTENTICAÇÃO GOOGLE (POPUP COM FALLBACK PARA REDIRECT / SAIR)
-        // =========================================================================
-        window.handleAuthClick = async function() {
-            if (currentUser) {
-                // Desconectar conta Google
-                try {
-                    await signOut(auth);
-                    showBanner('Você saiu da sua conta Google. Seus dados continuam salvos localmente neste navegador.', 'info');
-                } catch (error) {
-                    handleFirebaseError(error, 'Erro ao sair da conta');
+            // Inicia sincronização inicial + listener em tempo real (onSnapshot) em users/{uid}
+            async function startRealtimeSync(user) {
+                if (unsubSnapshot) {
+                    unsubSnapshot();
+                    unsubSnapshot = null;
                 }
-            } else {
-                // Conectar com Google
-                updateCloudStatus('syncing', 'Conectando Google...');
+
+                setCloudIndicator('syncing', 'Sincronizando...');
+                const userDocRef = doc(db, 'users', user.uid);
+
                 try {
-                    await signInWithPopup(auth, googleProvider);
-                    closeBanner();
-                } catch (error) {
-                    // Fallback automático para signInWithRedirect se o navegador bloquear pop-ups
-                    if (error.code === 'auth/popup-blocked') {
-                        showBanner('Pop-up bloqueado pelo navegador. Redirecionando para o login do Google...', 'info');
-                        try {
-                            await signInWithRedirect(auth, googleProvider);
-                        } catch (redirErr) {
-                            handleFirebaseError(redirErr, 'Falha no login por redirecionamento');
+                    const initialSnap = await getDoc(userDocRef);
+                    const localList = window.CofreEsmeraldaApp?.getChallenges() || [];
+
+                    if (initialSnap.exists()) {
+                        const docData = initialSnap.data() || {};
+                        const cloudList = Array.isArray(docData.challenges) ? docData.challenges : [];
+                        const merged = mergeChallengesByRecency(localList, cloudList);
+
+                        window.CofreEsmeraldaApp?.applyCloudSnapshot(merged);
+
+                        const cloudSerialized = JSON.stringify(cloudList);
+                        const mergedSerialized = JSON.stringify(merged);
+                        if (cloudSerialized !== mergedSerialized) {
+                            await writeChallengesToFirestore(merged, 'mesclar desafios na conexão');
+                        } else {
+                            setCloudIndicator('connected', 'Conectado na Nuvem');
                         }
                     } else {
-                        handleFirebaseError(error, 'Não foi possível conectar com o Google');
-                    }
-                }
-            }
-        };
-
-        function updateAuthUI(user) {
-            const btnText = document.getElementById('btnAuthText');
-            const iconGoogle = document.getElementById('iconGoogle');
-            const profileChip = document.getElementById('userProfileChip');
-            const avatarImg = document.getElementById('userAvatarImg');
-            const displayLabel = document.getElementById('userDisplayLabel');
-
-            if (user) {
-                btnText.textContent = 'Sair da Conta';
-                iconGoogle.classList.remove('text-sky-400');
-                iconGoogle.classList.add('text-rose-400');
-
-                profileChip.classList.remove('hidden');
-                profileChip.classList.add('inline-flex');
-
-                const labelText = user.displayName || (user.email ? user.email.split('@')[0] : 'Conta Google');
-                displayLabel.textContent = labelText;
-                displayLabel.title = user.email || labelText;
-
-                if (user.photoURL) {
-                    avatarImg.src = user.photoURL;
-                    avatarImg.classList.remove('hidden');
-                } else {
-                    avatarImg.classList.add('hidden');
-                }
-            } else {
-                btnText.textContent = 'Conectar Google';
-                iconGoogle.classList.remove('text-rose-400');
-                iconGoogle.classList.add('text-sky-400');
-
-                profileChip.classList.add('hidden');
-                profileChip.classList.remove('inline-flex');
-            }
-        }
-
-        function updateCloudStatus(state, text) {
-            const dot = document.getElementById('cloudStatusDot');
-            const label = document.getElementById('cloudStatusText');
-            label.textContent = text;
-
-            dot.className = 'w-2 h-2 rounded-full transition-colors';
-            if (state === 'synced') {
-                // Sincronizado na Nuvem (verde esmeralda)
-                dot.classList.add('bg-emerald-400', 'shadow-emerald-glow-sm');
-            } else if (state === 'syncing') {
-                // Sincronizando... (azul céu pulsante)
-                dot.classList.add('bg-sky-400', 'animate-pulse');
-            } else if (state === 'offline') {
-                // Offline / Modo Local (âmbar)
-                dot.classList.add('bg-amber-400');
-            } else {
-                // Erro de Permissão / Domínio não autorizado (vermelho)
-                dot.classList.add('bg-rose-500');
-            }
-        }
-
-        // =========================================================================
-        // BANNER DE AVISO RETRÁTIL & TOAST
-        // =========================================================================
-        window.showBanner = function(message, type = 'info') {
-            const banner = document.getElementById('alertBanner');
-            const msgEl = document.getElementById('alertBannerMessage');
-            const iconEl = document.getElementById('alertBannerIcon');
-
-            msgEl.textContent = message;
-            banner.classList.remove('hidden', 'border-sky-500/40', 'border-amber-500/40', 'border-emerald-500/40', 'border-rose-500/50');
-            iconEl.className = 'p-2 rounded-xl shrink-0 mt-0.5 sm:mt-0';
-
-            if (type === 'error') {
-                banner.classList.add('border-rose-500/50');
-                iconEl.classList.add('bg-rose-500/15', 'text-rose-400');
-            } else if (type === 'warning') {
-                banner.classList.add('border-amber-500/40');
-                iconEl.classList.add('bg-amber-500/10', 'text-amber-400');
-            } else if (type === 'success') {
-                banner.classList.add('border-emerald-500/40');
-                iconEl.classList.add('bg-emerald-500/10', 'text-emerald-400');
-            } else {
-                banner.classList.add('border-sky-500/40');
-                iconEl.classList.add('bg-sky-500/10', 'text-sky-400');
-            }
-        };
-
-        window.closeBanner = function() {
-            document.getElementById('alertBanner').classList.add('hidden');
-        };
-
-        function triggerSaveToast(message = 'Progresso salvo!') {
-            const toast = document.getElementById('saveToast');
-            const toastText = document.getElementById('saveToastText');
-            toastText.textContent = message;
-
-            toast.classList.remove('opacity-0', 'translate-y-1', 'pointer-events-none');
-            toast.classList.add('opacity-100', 'translate-y-0');
-
-            if (toastTimeout) clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.remove('opacity-100', 'translate-y-0');
-                toast.classList.add('opacity-0', 'translate-y-1', 'pointer-events-none');
-            }, 2600);
-        }
-
-        // =========================================================================
-        // EXPORTAR & IMPORTAR JSON
-        // =========================================================================
-        window.exportChallengesJSON = function() {
-            const payload = {
-                app: 'Cofre Esmeralda',
-                version: 1,
-                exportedAt: new Date().toISOString(),
-                challenges: challenges
-            };
-
-            const jsonString = JSON.stringify(payload, null, 2);
-            const blob = new Blob([jsonString], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-
-            const dateStr = new Date().toISOString().slice(0, 10);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `cofre-esmeralda-backup-${dateStr}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-
-            triggerSaveToast('Arquivo JSON exportado!');
-        };
-
-        window.triggerImportJSON = function() {
-            const input = document.getElementById('importFileInput');
-            input.value = '';
-            input.click();
-        };
-
-        window.handleImportFile = function(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = async function(e) {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    const importedList = Array.isArray(parsed) ? parsed : parsed.challenges;
-
-                    if (!Array.isArray(importedList)) {
-                        throw new Error('Formato de arquivo inválido.');
+                        const initialList = localList.filter(item => !String(item.id).startsWith('demo-'));
+                        const toSeed = initialList.length > 0 ? initialList : localList;
+                        window.CofreEsmeraldaApp?.applyCloudSnapshot(toSeed);
+                        await writeChallengesToFirestore(toSeed, 'criar documento inicial na nuvem');
                     }
 
-                    // Validação e sanitização básica dos desafios importados
-                    const sanitized = importedList.map((item, idx) => ({
-                        id: item.id || `imported-${Date.now()}-${idx}`,
-                        name: String(item.name || `Desafio Importado ${idx + 1}`),
-                        frequency: ['daily', 'weekly', 'monthly'].includes(item.frequency) ? item.frequency : 'weekly',
-                        calcType: ['progressive', 'fixed'].includes(item.calcType) ? item.calcType : 'fixed',
-                        stepsCount: Number(item.stepsCount) || (Array.isArray(item.steps) ? item.steps.length : 12),
-                        baseValue: Number(item.baseValue) || 10,
-                        createdAt: item.createdAt || new Date().toISOString(),
-                        steps: Array.isArray(item.steps) ? item.steps.map((s, sIdx) => ({
-                            index: Number(s.index) || (sIdx + 1),
-                            amount: Number(s.amount) || 0,
-                            completed: Boolean(s.completed)
-                        })) : []
-                    })).filter(c => c.steps.length > 0);
+                    // Listener contínuo para refletir alterações feitas no celular ou no PC quase na hora
+                    unsubSnapshot = onSnapshot(userDocRef, (snap) => {
+                        if (!snap.exists()) return;
+                        if (isWritingToCloud) return;
 
-                    if (sanitized.length === 0) {
-                        throw new Error('Nenhum desafio válido encontrado no arquivo.');
-                    }
-
-                    challenges = sanitized;
-                    await persistChallenges(false);
-                    renderAll();
-                    showBanner(`${sanitized.length} desafio(s) restaurado(s) com sucesso do arquivo JSON!`, 'success');
+                        const data = snap.data() || {};
+                        if (Array.isArray(data.challenges)) {
+                            const currentSerialized = JSON.stringify(window.CofreEsmeraldaApp?.getChallenges() || []);
+                            const incomingSerialized = JSON.stringify(data.challenges);
+                            if (currentSerialized !== incomingSerialized) {
+                                window.CofreEsmeraldaApp?.applyCloudSnapshot(data.challenges);
+                                window.CofreEsmeraldaApp?.showToast('Atualizado da nuvem!');
+                            }
+                        }
+                        setCloudIndicator('connected', 'Conectado na Nuvem');
+                    }, (snapErr) => {
+                        handleCloudError(snapErr, 'listener em tempo real do Firestore');
+                    });
                 } catch (err) {
-                    showBanner('Erro ao importar JSON: ' + err.message, 'warning');
+                    handleCloudError(err, 'sincronização inicial com a nuvem');
                 }
-            };
-            reader.readAsText(file);
-        };
+            }
 
-        // =========================================================================
-        // FILTROS E RENDERIZAÇÃO GERAL
-        // =========================================================================
-        window.setFilter = function(filter) {
-            currentFilter = filter;
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                if (btn.dataset.filter === filter) {
-                    btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer bg-emerald-500 text-slate-950 shadow-emerald-glow-sm';
+            window.CofreEsmeraldaApp?.registerCloudHooks({
+                isAuthenticated: () => Boolean(currentUser),
+                pushChallenges: (list, actionLabel) => writeChallengesToFirestore(list, actionLabel),
+                toggleGoogleAuth: async () => {
+                    if (currentUser) {
+                        try {
+                            if (unsubSnapshot) {
+                                unsubSnapshot();
+                                unsubSnapshot = null;
+                            }
+                            await signOut(auth);
+                            setCloudIndicator('offline', 'Modo Local / Desconectado');
+                            window.CofreEsmeraldaApp?.showBanner('Você saiu da conta Google. Conecte novamente para sincronizar entre dispositivos.', 'info');
+                        } catch (err) {
+                            handleCloudError(err, 'sair da conta Google');
+                        }
+                        return;
+                    }
+
+                    setCloudIndicator('syncing', 'Sincronizando...');
+                    try {
+                        await signInWithPopup(auth, provider);
+                    } catch (err) {
+                        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+                            try {
+                                await signInWithRedirect(auth, provider);
+                            } catch (redirErr) {
+                                handleCloudError(redirErr, 'redirecionamento Google');
+                            }
+                        } else {
+                            handleCloudError(err, 'login com Google');
+                        }
+                    }
+                }
+            });
+
+            getRedirectResult(auth).catch((err) => {
+                handleCloudError(err, 'concluir login via redirecionamento');
+            });
+
+            onAuthStateChanged(auth, (user) => {
+                currentUser = user;
+                updateUserHeader(user);
+
+                if (user) {
+                    startRealtimeSync(user);
                 } else {
-                    btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer bg-[#0F172A] text-slate-300 border border-slate-800 hover:border-slate-700';
-                }
-            });
-            renderChallengesList();
-        };
-
-        function renderAll() {
-            renderSummaryCards();
-            renderChallengesList();
-        }
-
-        function renderSummaryCards() {
-            let totalSaved = 0;
-            let totalGoal = 0;
-            let totalCompletedSteps = 0;
-            let completedChallengesCount = 0;
-
-            challenges.forEach(challenge => {
-                let cSaved = 0;
-                let cGoal = 0;
-                let cDone = 0;
-
-                challenge.steps.forEach(step => {
-                    cGoal += step.amount;
-                    if (step.completed) {
-                        cSaved += step.amount;
-                        cDone++;
+                    if (unsubSnapshot) {
+                        unsubSnapshot();
+                        unsubSnapshot = null;
                     }
-                });
-
-                totalSaved += cSaved;
-                totalGoal += cGoal;
-                totalCompletedSteps += cDone;
-
-                if (challenge.steps.length > 0 && cDone === challenge.steps.length) {
-                    completedChallengesCount++;
+                    setCloudIndicator('offline', 'Modo Local / Desconectado');
                 }
             });
-
-            const remaining = Math.max(0, totalGoal - totalSaved);
-            const percentage = totalGoal > 0 ? (totalSaved / totalGoal) * 100 : 0;
-
-            document.getElementById('summaryTotalSaved').textContent = formatBRL(totalSaved);
-            document.getElementById('summaryCompletedSteps').textContent = `${totalCompletedSteps} ${totalCompletedSteps === 1 ? 'etapa concluída' : 'etapas concluídas'} no total`;
-            
-            document.getElementById('summaryTotalGoal').textContent = formatBRL(totalGoal);
-            document.getElementById('summaryRemaining').textContent = formatBRL(remaining);
-
-            document.getElementById('summaryChallengeCount').textContent = `${challenges.length} ${challenges.length === 1 ? 'desafio' : 'desafios'}`;
-            document.getElementById('summaryPercentage').textContent = `${percentage.toFixed(1).replace('.', ',')}%`;
-            document.getElementById('summaryCompletedChallenges').textContent = `${completedChallengesCount} ${completedChallengesCount === 1 ? 'concluído' : 'concluídos'}`;
-            document.getElementById('summaryProgressBar').style.width = `${Math.min(100, percentage)}%`;
+        } catch (bootErr) {
+            setCloudIndicator('error', 'Erro na Nuvem');
+            window.CofreEsmeraldaApp?.showBanner(
+                'Falha ao inicializar o Firebase: ' + (bootErr && bootErr.message ? bootErr.message : 'erro de configuração'),
+                'error'
+            );
         }
-
-        function getFrequencyMeta(freq) {
-            switch (freq) {
-                case 'daily':
-                    return { label: 'Dia a Dia', prefix: 'Dia', badgeClass: 'bg-sky-500/15 text-sky-400 border-sky-500/30' };
-                case 'weekly':
-                    return { label: 'Por Semanas', prefix: 'Sem', badgeClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30' };
-                case 'monthly':
-                    return { label: 'Mensal', prefix: 'Mês', badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30' };
-                default:
-                    return { label: 'Personalizado', prefix: 'Etapa', badgeClass: 'bg-slate-800 text-slate-300 border-slate-700' };
-            }
-        }
-
-        function renderChallengesList() {
-            const container = document.getElementById('challengesContainer');
-            const emptyState = document.getElementById('emptyState');
-
-            const filtered = currentFilter === 'all'
-                ? challenges
-                : challenges.filter(c => c.frequency === currentFilter);
-
-            if (filtered.length === 0) {
-                container.innerHTML = '';
-                container.classList.add('hidden');
-                emptyState.classList.remove('hidden');
-
-                const filterLabels = {
-                    all: 'Nenhum desafio cadastrado ainda. Crie seu primeiro objetivo financeiro agora!',
-                    daily: 'Você ainda não tem desafios na categoria "Dia a Dia".',
-                    weekly: 'Você ainda não tem desafios na categoria "Por Semanas".',
-                    monthly: 'Você ainda não tem desafios na categoria "Mensal".'
-                };
-                document.getElementById('emptyStateSubtitle').textContent = filterLabels[currentFilter] || filterLabels.all;
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-            container.classList.remove('hidden');
-
-            container.innerHTML = filtered.map(challenge => {
-                const freqMeta = getFrequencyMeta(challenge.frequency);
-                const isProgressive = challenge.calcType === 'progressive';
-                const calcLabel = isProgressive ? 'Progressivo' : 'Valor Fixo';
-                const calcBadgeClass = isProgressive 
-                    ? 'bg-amber-500/10 text-amber-300 border-amber-500/25' 
-                    : 'bg-slate-800 text-slate-300 border-slate-700';
-
-                const totalSteps = challenge.steps.length;
-                const completedSteps = challenge.steps.filter(s => s.completed).length;
-                const isCompletedAll = totalSteps > 0 && completedSteps === totalSteps;
-
-                const savedAmount = challenge.steps.reduce((acc, s) => acc + (s.completed ? s.amount : 0), 0);
-                const goalAmount = challenge.steps.reduce((acc, s) => acc + s.amount, 0);
-                const pct = goalAmount > 0 ? (savedAmount / goalAmount) * 100 : 0;
-
-                // Geração da grade de etapas
-                const stepsHtml = challenge.steps.map(step => {
-                    if (step.completed) {
-                        return `
-                            <button onclick="toggleStep('${challenge.id}', ${step.index})"
-                                title="Clique para desmarcar ${freqMeta.prefix} ${step.index}"
-                                class="step-completed group relative flex flex-col items-center justify-center p-2.5 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-slate-950 font-bold border border-emerald-300 transition-all duration-200 hover:scale-[1.03] active:scale-95 cursor-pointer">
-                                <div class="flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-tight">
-                                    <span>${freqMeta.prefix} ${step.index}</span>
-                                    <svg class="w-3.5 h-3.5 stroke-[3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                                    </svg>
-                                </div>
-                                <span class="text-xs font-extrabold mt-0.5">${formatBRL(step.amount)}</span>
-                            </button>
-                        `;
-                    } else {
-                        return `
-                            <button onclick="toggleStep('${challenge.id}', ${step.index})"
-                                title="Clique para marcar ${freqMeta.prefix} ${step.index} como guardado"
-                                class="group flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#090E1A] hover:bg-slate-800/90 text-slate-300 border border-slate-800 hover:border-emerald-500/50 transition-all duration-200 hover:scale-[1.02] active:scale-95 cursor-pointer">
-                                <span class="text-[11px] font-medium text-slate-400 group-hover:text-emerald-400 transition-colors">${freqMeta.prefix} ${step.index}</span>
-                                <span class="text-xs font-bold text-slate-200 mt-0.5">${formatBRL(step.amount)}</span>
-                            </button>
-                        `;
-                    }
-                }).join('');
-
-                return `
-                    <article class="rounded-2xl bg-[#0F172A] border ${isCompletedAll ? 'border-emerald-500/60 shadow-emerald-glow-sm' : 'border-slate-800'} p-5 sm:p-6 flex flex-col justify-between gap-4 transition-all">
-                        <!-- Topo do Cartão: Título, Selos e Excluir -->
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="space-y-2">
-                                <div class="flex items-center flex-wrap gap-2">
-                                    <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border ${freqMeta.badgeClass}">
-                                        ${freqMeta.label}
-                                    </span>
-                                    <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border ${calcBadgeClass}">
-                                        ${calcLabel}
-                                    </span>
-                                    ${isCompletedAll ? `
-                                        <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-emerald-500 text-slate-950 tracking-wide shadow-emerald-glow-sm">
-                                            CONCLUÍDO!
-                                        </span>
-                                    ` : ''}
-                                </div>
-                                <h3 class="text-lg sm:text-xl font-bold text-white leading-snug">${escapeHTML(challenge.name)}</h3>
-                            </div>
-
-                            <!-- Botão Excluir -->
-                            <button onclick="requestDeleteChallenge('${challenge.id}', '${escapeHTML(challenge.name).replace(/'/g, "\\'")}')"
-                                title="Excluir desafio"
-                                class="p-2 rounded-xl bg-slate-900 hover:bg-rose-500/15 text-slate-400 hover:text-rose-400 border border-slate-800 hover:border-rose-500/30 transition-all shrink-0 cursor-pointer">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                            </button>
-                        </div>
-
-                        <!-- Resumo Financeiro e Barra de Progresso -->
-                        <div class="space-y-2">
-                            <div class="flex items-end justify-between text-xs sm:text-sm">
-                                <div>
-                                    <span class="text-emerald-400 font-extrabold text-base sm:text-lg">${formatBRL(savedAmount)}</span>
-                                    <span class="text-slate-400"> de ${formatBRL(goalAmount)}</span>
-                                </div>
-                                <div class="text-right">
-                                    <span class="font-bold text-white">${pct.toFixed(1).replace('.', ',')}%</span>
-                                    <span class="text-slate-400 text-xs ml-1">(${completedSteps}/${totalSteps})</span>
-                                </div>
-                            </div>
-                            <div class="w-full h-2.5 rounded-full bg-[#090E1A] border border-slate-800 overflow-hidden">
-                                <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all duration-300" style="width: ${Math.min(100, pct)}%"></div>
-                            </div>
-                        </div>
-
-                        <!-- Grade Responsiva de Etapas com Rolagem Vertical -->
-                        <div class="pt-1">
-                            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
-                                <span>Toque em uma etapa para marcar/desmarcar</span>
-                                <span>${completedSteps} concluídas</span>
-                            </div>
-                            <div class="steps-scroll max-h-60 overflow-y-auto pr-1.5 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
-                                ${stepsHtml}
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
-
-        // =========================================================================
-        // INTERAÇÃO COM ETAPAS E EXCLUSÃO
-        // =========================================================================
-        window.toggleStep = async function(challengeId, stepIndex) {
-            const challenge = challenges.find(c => c.id === challengeId);
-            if (!challenge) return;
-
-            const step = challenge.steps.find(s => s.index === stepIndex);
-            if (!step) return;
-
-            step.completed = !step.completed;
-            renderAll();
-            await persistChallenges(true);
-        };
-
-        window.requestDeleteChallenge = function(challengeId, challengeName) {
-            pendingDeleteId = challengeId;
-            document.getElementById('confirmModalTitle').textContent = 'Excluir Desafio?';
-            document.getElementById('confirmModalMessage').textContent = `Tem certeza que deseja excluir o desafio "${challengeName}"? Todo o progresso registrado nele será removido.`;
-            
-            const modal = document.getElementById('confirmModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-
-            document.getElementById('confirmModalActionBtn').onclick = async () => {
-                if (pendingDeleteId) {
-                    challenges = challenges.filter(c => c.id !== pendingDeleteId);
-                    pendingDeleteId = null;
-                    closeConfirmModal();
-                    renderAll();
-                    await persistChallenges(true);
-                }
-            };
-        };
-
-        window.closeConfirmModal = function() {
-            const modal = document.getElementById('confirmModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            pendingDeleteId = null;
-        };
-
-        // =========================================================================
-        // MODAL DE NOVO DESAFIO & PRÉVIA EM TEMPO REAL
-        // =========================================================================
-        window.openNewChallengeModal = function() {
-            document.getElementById('newChallengeForm').reset();
-            document.getElementById('challengeFrequency').value = 'weekly';
-            document.getElementById('challengeCalcType').value = 'progressive';
-            document.getElementById('challengeStepsCount').value = 52;
-            document.getElementById('challengeBaseValue').value = '5.00';
-            updateModalPreview();
-
-            const modal = document.getElementById('newChallengeModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            setTimeout(() => document.getElementById('challengeName').focus(), 50);
-        };
-
-        window.closeNewChallengeModal = function() {
-            const modal = document.getElementById('newChallengeModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        };
-
-        window.onFrequencyChange = function() {
-            const freq = document.getElementById('challengeFrequency').value;
-            const stepsInput = document.getElementById('challengeStepsCount');
-            const baseInput = document.getElementById('challengeBaseValue');
-
-            if (freq === 'daily') {
-                stepsInput.value = 30;
-                baseInput.value = '2.00';
-            } else if (freq === 'weekly') {
-                stepsInput.value = 52;
-                baseInput.value = '5.00';
-            } else if (freq === 'monthly') {
-                stepsInput.value = 12;
-                baseInput.value = '100.00';
-            }
-            updateModalPreview();
-        };
-
-        window.updateModalPreview = function() {
-            const freq = document.getElementById('challengeFrequency').value;
-            const calcType = document.getElementById('challengeCalcType').value;
-            const rawCount = parseInt(document.getElementById('challengeStepsCount').value, 10) || 0;
-            const count = Math.max(2, Math.min(366, rawCount));
-            const base = Math.max(0, parseFloat(document.getElementById('challengeBaseValue').value) || 0);
-
-            const freqMeta = getFrequencyMeta(freq);
-            const unitPlural = freq === 'daily' ? 'dias' : (freq === 'weekly' ? 'semanas' : 'meses');
-
-            let totalEstimated = 0;
-            let summaryText = '';
-
-            if (calcType === 'progressive') {
-                // Soma de PA: n * (n + 1) / 2 * base
-                totalEstimated = (count * (count + 1) / 2) * base;
-                const lastStepVal = count * base;
-                summaryText = `${count} ${unitPlural}: começa em ${formatBRL(base)} no ${freqMeta.prefix} 1 e chega a ${formatBRL(lastStepVal)} no ${freqMeta.prefix} ${count}.`;
-                document.getElementById('previewBadgeMode').textContent = 'Progressivo (i × Base)';
-            } else {
-                totalEstimated = count * base;
-                summaryText = `${count} ${unitPlural} com depósitos fixos de ${formatBRL(base)} em cada etapa.`;
-                document.getElementById('previewBadgeMode').textContent = 'Valor Fixo';
-            }
-
-            document.getElementById('previewTotalGoal').textContent = formatBRL(totalEstimated);
-            document.getElementById('previewStepsSummary').textContent = summaryText;
-        };
-
-        window.handleCreateChallenge = async function(event) {
-            event.preventDefault();
-
-            const name = document.getElementById('challengeName').value.trim();
-            const frequency = document.getElementById('challengeFrequency').value;
-            const calcType = document.getElementById('challengeCalcType').value;
-            const stepsCount = Math.max(2, Math.min(366, parseInt(document.getElementById('challengeStepsCount').value, 10) || 12));
-            const baseValue = Math.max(0.01, parseFloat(document.getElementById('challengeBaseValue').value) || 1);
-
-            if (!name) return;
-
-            const steps = Array.from({ length: stepsCount }, (_, idx) => {
-                const i = idx + 1;
-                const amount = calcType === 'progressive'
-                    ? Number((i * baseValue).toFixed(2))
-                    : Number(baseValue.toFixed(2));
-                return {
-                    index: i,
-                    amount: amount,
-                    completed: false
-                };
-            });
-
-            const newChallenge = {
-                id: `challenge-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-                name,
-                frequency,
-                calcType,
-                stepsCount,
-                baseValue,
-                createdAt: new Date().toISOString(),
-                steps
-            };
-
-            challenges.unshift(newChallenge);
-            closeNewChallengeModal();
-            
-            // Garante que o desafio recém-criado fique visível caso um filtro diferente esteja ativo
-            if (currentFilter !== 'all' && currentFilter !== frequency) {
-                setFilter('all');
-            } else {
-                renderAll();
-            }
-
-            await persistChallenges(true);
-        };
-
-        // Utilitário de segurança contra XSS ao renderizar nomes definidos pelo usuário
-        function escapeHTML(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        // Fechar modais com tecla ESC
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeNewChallengeModal();
-                closeConfirmModal();
-            }
-        });
-
-        // Inicializa aplicação e integração Firebase
-        initFirebaseIntegration();
     </script>
 </body>
 </html>
